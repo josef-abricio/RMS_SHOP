@@ -2,9 +2,12 @@ import { useNavigate } from 'react-router-dom'
 import '../assets/AppBar.css'
 import '../assets/Home.css'
 import RodapePage from '../assets/components/Rodape';
+import Cadastro from '../assets/components/Pop_entrar';
+import { useState } from 'react';
 
 function App() {
   const navigate = useNavigate();
+  const [visibleLogin, setVisibleLogin] = useState(false);
   return (
     <>
       <header style={{ marginTop: '0px' }}>
@@ -20,7 +23,7 @@ function App() {
             <input type="search" id="barra-pesquisa" name="pesquisa" placeholder="Qual o produto para hoje?" required />
 
             <button className="buttonLink" >Cadastrar-se</button>
-            <button style={{ padding: '8px 20px', border: 'none', borderRadius: '10px', backgroundColor: 'rgba(219, 131, 144, 1)', color: 'white', fontSize: '18px', fontFamily: "'Ancizar Serif', Georgia, serif" }}>Entrar</button>
+            <button onClick={() => setVisibleLogin(true)} style={{ padding: '8px 20px', border: 'none', borderRadius: '10px', backgroundColor: 'rgba(219, 131, 144, 1)', color: 'white', fontSize: '18px', fontFamily: "'Ancizar Serif', Georgia, serif" }}>Entrar</button>
           </div>
         </div>
       </header>
@@ -33,6 +36,7 @@ function App() {
       <main id="main">
         <p><b>Roupas em Destaque</b></p>
       </main>
+      <Cadastro visible={visibleLogin}/>
 
       {RodapePage()}
     </>

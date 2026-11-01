@@ -41,56 +41,41 @@ function Roupas() {
 
             <main id="main">
                 <aside id="filtro-sidebar">
-                    <p style={{ fontSize: '22px', marginBottom: '5px' }}>
-                        <b>Filtrar por</b>
-                    </p>
-
+                    <p style={{ fontSize: '22px', marginBottom: '5px' }}><b>Filtrar por</b></p>
                     <hr style={{ border: 0, borderTop: '1px solid rgba(76, 48, 37, 0.3)', marginBottom: '15px' }} />
-
                     <p style={{ fontSize: '18px', marginBottom: '10px' }}>
                         <b>Tipo de roupa</b>
                     </p>
-
                     <div style={{ marginBottom: '5px' }}>
                         <label><input type="radio" name="tipo" /> Vestidos</label>
                     </div>
-
                     <div style={{ marginBottom: '5px' }}>
                         <label><input type="radio" name="tipo" /> Conjuntos</label>
                     </div>
-
                     <div style={{ marginBottom: '15px' }}>
                         <label><input type="radio" name="tipo" /> Formal</label>
                     </div>
-
                     <p style={{ fontSize: '18px', marginBottom: '10px' }}>
                         <b>Tamanho</b>
                     </p>
-
                     <div style={{ marginBottom: '5px' }}>
                         <label><input type="checkbox" /> P</label>
                     </div>
-
                     <div style={{ marginBottom: '5px' }}>
                         <label><input type="checkbox" /> M</label>
                     </div>
-
                     <div style={{ marginBottom: '5px' }}>
                         <label><input type="checkbox" /> G</label>
                     </div>
-
                     <div style={{ marginBottom: '15px' }}>
                         <label><input type="checkbox" /> GG</label>
                     </div>
-
                     <p style={{ fontSize: '18px', marginBottom: '5px' }}>
                         <b>Preço</b>
                     </p>
-
                     <p style={{ color: 'rgba(251, 111, 134, 1)', fontSize: '14px', marginBottom: '5px' }}>
                         R$ 0
                     </p>
-
                     <input
                         type="range"
                         min="0"
@@ -102,20 +87,14 @@ function Roupas() {
                             accentColor: 'rgba(251, 111, 134, 1)'
                         }}
                     />
-
                     <p style={{ fontSize: '18px', marginBottom: '10px' }}>
                         <b>Cor</b>
                     </p>
-
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                         <span style={{ width: '22px', height: '22px', backgroundColor: 'rgba(251, 111, 134, 1)', borderRadius: '50%', display: 'inline-block' }}></span>
-
                         <span style={{ width: '22px', height: '22px', backgroundColor: 'red', borderRadius: '50%', display: 'inline-block' }}></span>
-
                         <span style={{ width: '22px', height: '22px', backgroundColor: 'blue', borderRadius: '50%', display: 'inline-block' }}></span>
-
                         <span style={{ width: '22px', height: '22px', backgroundColor: 'lime', borderRadius: '50%', display: 'inline-block' }}></span>
-
                         <span style={{ width: '22px', height: '22px', backgroundColor: 'magenta', borderRadius: '50%', display: 'inline-block' }}></span>
                     </div>
                 </aside>
