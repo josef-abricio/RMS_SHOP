@@ -1,0 +1,347 @@
+/* ==================== PEDIDOS ==================== */
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.order-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 22px 26px;
+  box-shadow: var(--shadow-card);
+}
+
+.order-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-soft);
+  flex-wrap: wrap;
+}
+
+.order-meta {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.order-meta-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.order-meta-label {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.order-meta-value {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.order-meta-total {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.order-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.order-status-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+}
+
+.order-status-badge.in-delivery {
+  background-color: var(--status-pink-bg);
+  color: var(--status-pink-text);
+}
+
+.order-status-badge.delivered {
+  background-color: var(--status-green-bg);
+  color: var(--status-green-text);
+}
+
+.order-card-bottom {
+  padding-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.order-stepper {
+  flex: 1;
+  min-width: 280px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  max-width: 480px;
+}
+
+.stepper-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  flex: 1;
+}
+
+.stepper-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 19px;
+  left: calc(50% + 22px);
+  width: calc(100% - 44px);
+  height: 3px;
+  border-top: 3px dashed #EBD5DA;
+}
+
+.stepper-step.done:not(:last-child)::after {
+  border-top-color: #B96D7C;
+}
+
+.order-card.is-delivered .stepper-step.done:not(:last-child)::after {
+  border-top-color: #4D8F6B;
+}
+
+.stepper-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #FFFFFF;
+  border: 2px solid #E5CFD4;
+  color: var(--text-secondary);
+  position: relative;
+  z-index: 1;
+}
+
+.stepper-step.done .stepper-circle {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.stepper-step.current .stepper-circle {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 6px rgba(138, 59, 75, 0.14);
+}
+
+.order-card.is-delivered .stepper-step.done .stepper-circle,
+.order-card.is-delivered .stepper-step.current .stepper-circle {
+  background-color: #286F47;
+  border-color: #286F47;
+  color: #FFFFFF;
+}
+
+.order-card.is-delivered .stepper-step.current .stepper-circle {
+  box-shadow: 0 0 0 6px rgba(40, 111, 71, 0.16);
+}
+
+.stepper-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.stepper-step.done .stepper-label,
+.stepper-step.current .stepper-label {
+  color: var(--text-primary);
+}
+
+.stepper-step.current .stepper-label {
+  color: var(--accent);
+}
+
+.order-card.is-delivered .stepper-step.current .stepper-label {
+  color: #286F47;
+}
+
+.order-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.order-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background-color: var(--bg-soft);
+  border: 1px solid var(--border-soft);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.order-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.order-details-expanded {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.order-detail-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.order-detail-item strong {
+  color: var(--text-primary);
+}
+
+/* ==================== FAVORITOS ==================== */
+.favoritos-count {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.favoritos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* ==================== MEUS DADOS ==================== */
+.dados-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.dados-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 26px 28px;
+  box-shadow: var(--shadow-card);
+}
+
+.dados-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 20px;
+}
+
+.dados-card-header h2 {
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dados-badge {
+  background-color: var(--bg-soft-pink);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+}
+
+.dados-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+
+.dados-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dados-field.full {
+  grid-column: 1 / -1;
+}
+
+.dados-field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dados-field input {
+  height: 42px;
+  background-color: var(--bg-soft);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-pill);
+  padding: 0 18px;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dados-field input:focus {
+  border-color: var(--accent-light);
+  background-color: #FFFFFF;
+}
+
+.dados-card-footer {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 960px) {
+  .favoritos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .favoritos-grid,
+  .dados-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .order-card-bottom {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .order-right-actions {
+    justify-content: flex-end;
+  }
+}
