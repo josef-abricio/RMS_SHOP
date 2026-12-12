@@ -3,7 +3,7 @@ import pool from '../config/db.js';
 import { authMiddleware } from '../middleware/auth.js';
 
 const router = Router();
-const ADMIN_EMAIL = 'fabriciojosettp@gmail.com';
+const ADMIN_EMAIL = 'rmslarissa09@gamil.com';
 
 async function adminMiddleware(req, res, next) {
   try {

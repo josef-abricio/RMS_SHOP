@@ -2,7 +2,7 @@ import vestidoImg from '../img/testeVestido.png';
 
 export const PRODUCTS = [];
 
-export const ADMIN_EMAIL = 'fabriciojosettp@gmail.com';
+export const ADMIN_EMAIL = 'rmslarissa09@gamil.com';
 
 export function mapApiProduct(p) {
   return {
