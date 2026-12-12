@@ -14,7 +14,7 @@ export default function Cadastro({
   onSuccess,
 }) {
   const navigate = useNavigate();
-  const { login, register, loginWithGoogle } = useAuth();
+  const { login, register } = useAuth();
   const [mode, setMode] = useState(initialMode); // 'login' | 'register' | 'forgot' | 'reset'
   const [showPassword, setShowPassword] = useState(false);
 
@@ -93,54 +93,6 @@ export default function Cadastro({
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleGoogleLogin = () => {
-    setErro('');
-    setInfo('');
-    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-
-    if (!clientId || clientId.includes('seu_client_id')) {
-      setErro(
-        'Configure VITE_GOOGLE_CLIENT_ID no arquivo .env do Front-End para ativar o login com Google.'
-      );
-      return;
-    }
-
-    if (!window.google?.accounts?.oauth2) {
-      setErro(
-        'Serviço do Google ainda não carregou. Tente novamente em instantes.'
-      );
-      return;
-    }
-
-    const tokenClient = window.google.accounts.oauth2.initTokenClient({
-      client_id: clientId,
-      scope: 'openid email profile',
-      callback: async (tokenResponse) => {
-        if (tokenResponse.error || !tokenResponse.access_token) {
-          setErro('Não foi possível autorizar com o Google.');
-          return;
-        }
-        setLoading(true);
-        try {
-          const usuario = await loginWithGoogle({
-            access_token: tokenResponse.access_token,
-          });
-          onSuccess?.(`Olá, ${usuario.nome_completo.split(' ')[0]}!`);
-          onClose?.();
-          if (usuario.email?.toLowerCase() === ADMIN_EMAIL) {
-            navigate('/admin');
-          }
-        } catch (err) {
-          setErro(err.message || 'Erro ao entrar com Google.');
-        } finally {
-          setLoading(false);
-        }
-      },
-    });
-
-    tokenClient.requestAccessToken();
   };
 
   const title = isForgot
@@ -355,26 +307,6 @@ export default function Cadastro({
                     : 'Entrar'}
           </button>
         </form>
-
-        {!isForgot && !isReset && (
-          <>
-            <div className="modalDivider">
-              <span></span>
-              <p>ou</p>
-              <span></span>
-            </div>
-
-            <button
-              className="googleButton"
-              type="button"
-              disabled={loading}
-              onClick={handleGoogleLogin}
-            >
-              <span className="googleIcon">G</span>
-              {isRegister ? 'Cadastrar com Google' : 'Entrar com Google'}
-            </button>
-          </>
-        )}
 
         <div className="modalFooter">
           {isForgot || isReset ? (

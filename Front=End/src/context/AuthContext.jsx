@@ -9,7 +9,6 @@ const AuthContext = createContext({
   token: null,
   login: async () => {},
   register: async () => {},
-  loginWithGoogle: async () => {},
   logout: () => {},
 });
 
@@ -80,13 +79,6 @@ export function AuthProvider({ children }) {
       'Não foi possível cadastrar.'
     );
 
-  const loginWithGoogle = (payload) =>
-    requestAuth(
-      '/api/auth/google',
-      payload,
-      'Falha na autenticação com o Google.'
-    );
-
   return (
     <AuthContext.Provider
       value={{
@@ -94,7 +86,6 @@ export function AuthProvider({ children }) {
         token,
         login,
         register,
-        loginWithGoogle,
         logout,
         updateUser,
       }}
