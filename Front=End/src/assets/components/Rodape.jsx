@@ -59,8 +59,8 @@ export default function RodapePage() {
         <div className="footer-col">
           <h4>Contato</h4>
           <ul>
-            <li>WhatsApp: (11) 98444-3566</li>
-            <li>contato@ramosshop.com.br</li>
+            <li>WhatsApp: +55 859211700205</li>
+            <li>Email: rmslarissa09@gamil.com</li>
             <li>Seg. a Sex., 9h às 18h</li>
           </ul>
         </div>
