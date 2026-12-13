@@ -69,26 +69,6 @@ export default function ProductModal({
           <p className="product-modal-desc">{product.description}</p>
 
           <div className="product-modal-size-section" style={{ marginBottom: '14px' }}>
-            <span className="product-modal-size-label">Cores disponíveis</span>
-            <div className="color-swatches" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-              {colors.map((c) => (
-                <span
-                  key={c}
-                  title={resolveColorLabel(c)}
-                  style={{
-                    width: '24px',
-                    height: '24px',
-                    borderRadius: '50%',
-                    backgroundColor: resolveColorHex(c),
-                    border: '2px solid #E5D4D8',
-                    display: 'inline-block',
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="product-modal-size-section">
             <span className="product-modal-size-label">Tamanho</span>
             <div className="product-modal-sizes">
               {ALL_SIZES.map((size) => {
@@ -106,6 +86,26 @@ export default function ProductModal({
                   </button>
                 );
               })}
+            </div>
+          </div>
+
+          <div className="product-modal-size-section">
+            <span className="product-modal-size-label">Cores disponíveis</span>
+            <div className="color-swatches" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              {colors.map((c) => (
+                <span
+                  key={c}
+                  title={resolveColorLabel(c)}
+                  style={{
+                    width: '24px',
+                    height: '24px',
+                    borderRadius: '50%',
+                    backgroundColor: resolveColorHex(c),
+                    border: '2px solid #E5D4D8',
+                    display: 'inline-block',
+                  }}
+                />
+              ))}
             </div>
           </div>
 
