@@ -539,80 +539,6 @@ export default function Admin() {
               </div>
 
               <div className="admin-field full">
-                <label>Imagem da peça (opcional)</label>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  style={{ display: 'none' }}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    handleImageFile(file);
-                    e.target.value = '';
-                  }}
-                />
-
-                <div
-                  className={`admin-dropzone ${isDragging ? 'dragging' : ''}`}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDragging(true);
-                  }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDragging(false);
-                    const file = e.dataTransfer.files?.[0];
-                    handleImageFile(file);
-                  }}
-                >
-                  {form.imagem_url ? (
-                    <div className="admin-dropzone-preview">
-                      <img src={form.imagem_url} alt="Pré-visualização" />
-                      <div className="admin-dropzone-meta">
-                        <strong>{imageName || 'Imagem selecionada'}</strong>
-                      </div>
-                      <button
-                        type="button"
-                        className="admin-remove-btn"
-                        onClick={() => {
-                          setForm((prev) => ({ ...prev, imagem_url: '' }));
-                          setImageName('');
-                        }}
-                      >
-                        Remover
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        className="btn-soft-pill"
-                        onClick={() => fileInputRef.current?.click()}
-                      >
-                        Selecionar imagem do computador
-                      </button>
-                      <span className="admin-dropzone-text">
-                        ou arraste e solte uma imagem aqui
-                      </span>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              <div className="admin-field full">
-                <label htmlFor="prod-desc">Descrição técnica</label>
-                <textarea
-                  id="prod-desc"
-                  placeholder="Descreva o tecido, caimento e ocasião de uso..."
-                  value={form.descricao}
-                  onChange={(e) =>
-                    setForm({ ...form, descricao: e.target.value })
-                  }
-                />
-              </div>
-
-              <div className="admin-field full">
                 <label>Cores disponíveis</label>
                 <div
                   className="color-swatches"
@@ -686,6 +612,80 @@ export default function Admin() {
                     </button>
                   </div>
                 )}
+              </div>
+
+              <div className="admin-field full">
+                <label>Imagem da peça (opcional)</label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  style={{ display: 'none' }}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    handleImageFile(file);
+                    e.target.value = '';
+                  }}
+                />
+
+                <div
+                  className={`admin-dropzone ${isDragging ? 'dragging' : ''}`}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setIsDragging(false);
+                    const file = e.dataTransfer.files?.[0];
+                    handleImageFile(file);
+                  }}
+                >
+                  {form.imagem_url ? (
+                    <div className="admin-dropzone-preview">
+                      <img src={form.imagem_url} alt="Pré-visualização" />
+                      <div className="admin-dropzone-meta">
+                        <strong>{imageName || 'Imagem selecionada'}</strong>
+                      </div>
+                      <button
+                        type="button"
+                        className="admin-remove-btn"
+                        onClick={() => {
+                          setForm((prev) => ({ ...prev, imagem_url: '' }));
+                          setImageName('');
+                        }}
+                      >
+                        Remover
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="btn-soft-pill"
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        Selecionar imagem do computador
+                      </button>
+                      <span className="admin-dropzone-text">
+                        ou arraste e solte uma imagem aqui
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="admin-field full">
+                <label htmlFor="prod-desc">Descrição técnica</label>
+                <textarea
+                  id="prod-desc"
+                  placeholder="Descreva o tecido, caimento e ocasião de uso..."
+                  value={form.descricao}
+                  onChange={(e) =>
+                    setForm({ ...form, descricao: e.target.value })
+                  }
+                />
               </div>
 
               <div className="admin-field full">
