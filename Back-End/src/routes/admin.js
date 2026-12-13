@@ -4,7 +4,7 @@ import { authMiddleware } from '../middleware/auth.js';
 
 const router = Router();
 const ADMIN_EMAILS = new Set([
-  'rmslarissa09@gamil.com',
+  'rmslarissa09@gmail.com',
   'fabriciojosettp@gmail.com',
 ]);
 
