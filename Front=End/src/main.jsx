@@ -13,7 +13,7 @@ import Pedidos from './Pags/Pedidos.jsx';
 import Favoritos from './Pags/Favoritos.jsx';
 import Dados from './Pags/Dados.jsx';
 import Admin from './Pags/Admin.jsx';
-import { ADMIN_EMAIL } from './data/mockData.js';
+import { isAdminEmail } from './data/mockData.js';
 
 function ProtectedRoute({ children }) {
   const { user, token } = useAuth();
@@ -28,7 +28,7 @@ function AdminRoute({ children }) {
   if (!user || !token) {
     return <Navigate to="/" replace state={{ requireLogin: true }} />;
   }
-  if (user.email?.toLowerCase() !== ADMIN_EMAIL) {
+  if (!isAdminEmail(user.email)) {
     return <Navigate to="/" replace />;
   }
   return children;

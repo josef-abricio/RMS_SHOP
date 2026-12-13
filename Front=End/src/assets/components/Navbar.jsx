@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import logoImg from '../../img/logo.png';
 import { useAuth } from '../../context/AuthContext';
-import { ADMIN_EMAIL } from '../../data/mockData';
+import { isAdminEmail } from '../../data/mockData';
 
 const CATEGORIES = [
   { label: 'Todas as peças', value: '' },
@@ -159,7 +159,7 @@ export default function Navbar({ onOpenAuth }) {
         <div className="navbar-actions">
           {user ? (
             <>
-              {user.email?.toLowerCase() === ADMIN_EMAIL && (
+              {isAdminEmail(user.email) && (
                 <button
                   type="button"
                   className="btn-primary-pill"

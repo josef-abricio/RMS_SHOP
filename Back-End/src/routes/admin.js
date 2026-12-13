@@ -3,7 +3,10 @@ import pool from '../config/db.js';
 import { authMiddleware } from '../middleware/auth.js';
 
 const router = Router();
-const ADMIN_EMAIL = 'rmslarissa09@gamil.com';
+const ADMIN_EMAILS = new Set([
+  'rmslarissa09@gamil.com',
+  'fabriciojosettp@gmail.com',
+]);
 
 async function adminMiddleware(req, res, next) {
   try {
@@ -13,7 +16,7 @@ async function adminMiddleware(req, res, next) {
     );
     if (
       rows.length === 0 ||
-      rows[0].email.trim().toLowerCase() !== ADMIN_EMAIL
+      !ADMIN_EMAILS.has(rows[0].email.trim().toLowerCase())
     ) {
       return res
         .status(403)

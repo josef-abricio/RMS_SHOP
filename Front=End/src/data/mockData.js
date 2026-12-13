@@ -2,7 +2,14 @@ import vestidoImg from '../img/testeVestido.png';
 
 export const PRODUCTS = [];
 
-export const ADMIN_EMAIL = 'rmslarissa09@gamil.com';
+export const ADMIN_EMAILS = [
+  'rmslarissa09@gamil.com',
+  'fabriciojosettp@gmail.com',
+];
+
+export function isAdminEmail(email) {
+  return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
+}
 
 export function mapApiProduct(p) {
   return {

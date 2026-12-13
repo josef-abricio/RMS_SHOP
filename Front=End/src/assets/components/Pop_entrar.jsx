@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import '../../assets/Login.css';
 import Laco from '../../img/Laço rosa brilhante com brilhos.png';
 import { useAuth } from '../../context/AuthContext';
-import { ADMIN_EMAIL } from '../../data/mockData';
+import { isAdminEmail } from '../../data/mockData';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
@@ -85,7 +85,7 @@ export default function Cadastro({
           : `Olá, ${usuario.nome_completo.split(' ')[0]}!`
       );
       onClose?.();
-      if (usuario.email?.toLowerCase() === ADMIN_EMAIL) {
+      if (isAdminEmail(usuario.email)) {
         navigate('/admin');
       }
     } catch (err) {
