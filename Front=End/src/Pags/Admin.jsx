@@ -48,6 +48,7 @@ export default function Admin() {
     destaque: true,
   });
   const [customColors, setCustomColors] = useState([]);
+  const [hiddenColors, setHiddenColors] = useState([]);
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [newColorHex, setNewColorHex] = useState('#D48A95');
   const [submitting, setSubmitting] = useState(false);
@@ -128,8 +129,19 @@ export default function Admin() {
           }
         });
     });
-    return Array.from(map.values());
+    return Array.from(map.values()).filter((c) => !hiddenColors.includes(c.id));
   })();
+
+  const handleRemoveColor = (colorId) => {
+    setCustomColors((prev) => prev.filter((c) => c !== colorId));
+    setHiddenColors((prev) =>
+      prev.includes(colorId) ? prev : [...prev, colorId]
+    );
+    setForm((prev) => ({
+      ...prev,
+      cores: prev.cores.filter((c) => c !== colorId),
+    }));
+  };
 
   const toggleColor = (colorId) => {
     setForm((prev) => {
@@ -146,6 +158,7 @@ export default function Admin() {
 
   const handleAddCustomColor = () => {
     const hex = newColorHex.toUpperCase();
+    setHiddenColors((prev) => prev.filter((c) => c !== hex));
     if (!customColors.includes(hex)) {
       setCustomColors((prev) => [...prev, hex]);
     }
@@ -545,17 +558,50 @@ export default function Admin() {
                   style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}
                 >
                   {availableColors.map((c) => (
-                    <button
+                    <div
                       key={c.id}
-                      type="button"
-                      title={c.label}
-                      aria-label={c.label}
-                      className={`color-swatch-btn ${
-                        form.cores.includes(c.id) ? 'active' : ''
-                      }`}
-                      style={{ backgroundColor: c.hex }}
-                      onClick={() => toggleColor(c.id)}
-                    />
+                      style={{ position: 'relative', display: 'inline-flex' }}
+                    >
+                      <button
+                        type="button"
+                        title={c.label}
+                        aria-label={c.label}
+                        className={`color-swatch-btn ${
+                          form.cores.includes(c.id) ? 'active' : ''
+                        }`}
+                        style={{ backgroundColor: c.hex }}
+                        onClick={() => toggleColor(c.id)}
+                      />
+                      <button
+                        type="button"
+                        title={`Excluir cor ${c.label}`}
+                        aria-label={`Excluir cor ${c.label}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleRemoveColor(c.id);
+                        }}
+                        style={{
+                          position: 'absolute',
+                          top: '-6px',
+                          right: '-6px',
+                          width: '16px',
+                          height: '16px',
+                          padding: 0,
+                          borderRadius: '50%',
+                          border: '1px solid #FFFFFF',
+                          backgroundColor: '#8A3B4B',
+                          color: '#FFFFFF',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '10px',
+                          lineHeight: 1,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        ×
+                      </button>
+                    </div>
                   ))}
                   <button
                     type="button"
