@@ -3,7 +3,7 @@ import vestidoImg from '../img/testeVestido.png';
 export const PRODUCTS = [];
 
 export const ADMIN_EMAILS = [
-  'rmslarissa09@gamil.com',
+  'rmslarissa09@gmail.com',
   'fabriciojosettp@gmail.com',
 ];
 
