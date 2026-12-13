@@ -311,4 +311,59 @@ router.get('/estatisticas', async (req, res) => {
   }
 });
 
+const HEX_COLOR_REGEX = /^#[0-9A-Fa-f]{6}$/;
+
+router.post('/cores', async (req, res) => {
+  try {
+    const { hex, label } = req.body;
+    if (!hex || !HEX_COLOR_REGEX.test(String(hex).trim())) {
+      return res.status(400).json({ erro: 'Cor hexadecimal inválida.' });
+    }
+
+    const colorId = String(hex).trim().toUpperCase();
+    const colorLabel =
+      label && String(label).trim() ? String(label).trim() : colorId;
+
+    await pool.query(
+      `INSERT INTO cores (color_id, label, hex)
+       VALUES (?, ?, ?)
+       ON DUPLICATE KEY UPDATE label = VALUES(label)`,
+      [colorId, colorLabel, colorId]
+    );
+
+    const [rows] = await pool.query(
+      'SELECT color_id, label, hex FROM cores WHERE color_id = ? LIMIT 1',
+      [colorId]
+    );
+
+    return res.status(201).json({
+      id: rows[0].color_id,
+      label: rows[0].label,
+      hex: rows[0].hex,
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ erro: 'Erro ao adicionar cor.' });
+  }
+});
+
+router.delete('/cores/:colorId', async (req, res) => {
+  try {
+    const colorId = req.params.colorId;
+
+    const [[row]] = await pool.query('SELECT COUNT(*) AS total FROM cores');
+    if (Number(row.total) <= 1) {
+      return res
+        .status(400)
+        .json({ erro: 'Mantenha ao menos uma cor no catálogo.' });
+    }
+
+    await pool.query('DELETE FROM cores WHERE color_id = ?', [colorId]);
+    return res.json({ mensagem: 'Cor removida com sucesso.' });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ erro: 'Erro ao remover cor.' });
+  }
+});
+
 export default router;

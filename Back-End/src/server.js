@@ -8,6 +8,7 @@ import favoritosRoutes from './routes/favoritos.js';
 import pedidosRoutes from './routes/pedidos.js';
 import usuarioRoutes from './routes/usuario.js';
 import adminRoutes from './routes/admin.js';
+import coresRoutes from './routes/cores.js';
 import { ensureSchema } from './config/db.js';
 
 dotenv.config();
@@ -28,6 +29,7 @@ app.use('/api/favoritos', favoritosRoutes);
 app.use('/api/pedidos', pedidosRoutes);
 app.use('/api/usuario', usuarioRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/cores', coresRoutes);
 
 ensureSchema().then(() => {
   app.listen(PORT, () => {

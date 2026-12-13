@@ -1,13 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '../assets/Admin.css';
 import Layout from '../assets/components/Layout';
 import { useAuth } from '../context/AuthContext';
-import {
-  COLOR_OPTIONS,
-  formatBRL,
-  resolveColorHex,
-  resolveColorLabel,
-} from '../data/mockData';
+import { COLOR_OPTIONS, formatBRL } from '../data/mockData';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 const ALL_SIZES = ['P', 'M', 'G', 'GG'];
@@ -47,8 +42,7 @@ export default function Admin() {
     descricao: '',
     destaque: true,
   });
-  const [customColors, setCustomColors] = useState([]);
-  const [hiddenColors, setHiddenColors] = useState([]);
+  const [palette, setPalette] = useState(COLOR_OPTIONS);
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [newColorHex, setNewColorHex] = useState('#D48A95');
   const [submitting, setSubmitting] = useState(false);
@@ -107,40 +101,55 @@ export default function Admin() {
     loadAll();
   }, [loadAll]);
 
-  const availableColors = (() => {
-    const map = new Map();
-    COLOR_OPTIONS.forEach((c) => map.set(c.id, c));
-    customColors.forEach((hex) =>
-      map.set(hex, { id: hex, label: hex.toUpperCase(), hex })
-    );
-    products.forEach((p) => {
-      if (!p.cor) return;
-      String(p.cor)
-        .split(',')
-        .map((c) => c.trim())
-        .filter(Boolean)
-        .forEach((id) => {
-          if (!map.has(id)) {
-            map.set(id, {
-              id,
-              label: resolveColorLabel(id),
-              hex: resolveColorHex(id),
-            });
-          }
-        });
-    });
-    return Array.from(map.values()).filter((c) => !hiddenColors.includes(c.id));
-  })();
+  const loadColors = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/cores`);
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          setPalette(rows);
+        }
+      }
+    } catch {
+      // keep the default palette when offline
+    }
+  }, []);
 
-  const handleRemoveColor = (colorId) => {
-    setCustomColors((prev) => prev.filter((c) => c !== colorId));
-    setHiddenColors((prev) =>
-      prev.includes(colorId) ? prev : [...prev, colorId]
-    );
-    setForm((prev) => ({
-      ...prev,
-      cores: prev.cores.filter((c) => c !== colorId),
-    }));
+  useEffect(() => {
+    loadColors();
+  }, [loadColors]);
+
+  const availableColors = useMemo(() => palette, [palette]);
+
+  const handleRemoveColor = async (colorId) => {
+    try {
+      const res = await fetch(
+        `${API_URL}/api/admin/cores/${encodeURIComponent(colorId)}`,
+        {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        showToast(data.erro || 'Erro ao remover cor.');
+        return;
+      }
+    } catch {
+      showToast('Erro ao conectar ao servidor.');
+      return;
+    }
+
+    setPalette((prev) => prev.filter((c) => c.id !== colorId));
+    setForm((prev) => {
+      const remaining = prev.cores.filter((c) => c !== colorId);
+      if (remaining.length > 0) {
+        return { ...prev, cores: remaining };
+      }
+      const fallback = availableColors.find((c) => c.id !== colorId);
+      return { ...prev, cores: fallback ? [fallback.id] : [] };
+    });
+    showToast('Cor removida do catálogo.');
   };
 
   const toggleColor = (colorId) => {
@@ -156,17 +165,35 @@ export default function Admin() {
     });
   };
 
-  const handleAddCustomColor = () => {
+  const handleAddCustomColor = async () => {
     const hex = newColorHex.toUpperCase();
-    setHiddenColors((prev) => prev.filter((c) => c !== hex));
-    if (!customColors.includes(hex)) {
-      setCustomColors((prev) => [...prev, hex]);
+    try {
+      const res = await fetch(`${API_URL}/api/admin/cores`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ hex, label: hex }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.erro || 'Erro ao adicionar cor.');
+        return;
+      }
+
+      setPalette((prev) =>
+        prev.some((c) => c.id === data.id) ? prev : [...prev, data]
+      );
+      setForm((prev) => ({
+        ...prev,
+        cores: prev.cores.includes(data.id) ? prev.cores : [...prev.cores, data.id],
+      }));
+      setShowColorPicker(false);
+      showToast('Cor adicionada ao catálogo.');
+    } catch {
+      showToast('Erro ao conectar ao servidor.');
     }
-    setForm((prev) => ({
-      ...prev,
-      cores: prev.cores.includes(hex) ? prev.cores : [...prev.cores, hex],
-    }));
-    setShowColorPicker(false);
   };
 
   const toggleSize = (size) => {
@@ -189,7 +216,7 @@ export default function Admin() {
       categoria: 'Vestido',
       tipo: 'Vestidos',
       preco: '',
-      cores: ['rose'],
+      cores: [availableColors[0]?.id || 'rose'],
       tamanhos: ['P', 'M', 'G'],
       imagem_url: '',
       descricao: '',
@@ -205,13 +232,16 @@ export default function Admin() {
           .split(',')
           .map((c) => c.trim())
           .filter(Boolean)
-      : ['rose'];
+      : [];
     setForm({
       nome: p.nome || '',
       categoria: p.categoria || 'Vestido',
       tipo: p.tipo || 'Vestidos',
       preco: p.preco ?? '',
-      cores: parsedColors.length > 0 ? parsedColors : ['rose'],
+      cores:
+        parsedColors.length > 0
+          ? parsedColors
+          : [availableColors[0]?.id || 'rose'],
       tamanhos: p.tamanhos ? p.tamanhos.split(',') : ['P', 'M', 'G'],
       imagem_url: p.imagem_url || '',
       descricao: p.descricao === 'Ausência' ? '' : p.descricao || '',
@@ -558,117 +588,19 @@ export default function Admin() {
                   style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}
                 >
                   {availableColors.map((c) => (
-                    <div
-                      key={c.id}
-                      style={{ position: 'relative', display: 'inline-flex' }}
-                    >
-                      <button
-                        type="button"
-                        title={c.label}
-                        aria-label={c.label}
-                        className={`color-swatch-btn ${
-                          form.cores.includes(c.id) ? 'active' : ''
-                        }`}
-                        style={{ backgroundColor: c.hex }}
-                        onClick={() => toggleColor(c.id)}
-                      />
-                      <button
-                        type="button"
-                        title={`Excluir cor ${c.label}`}
-                        aria-label={`Excluir cor ${c.label}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleRemoveColor(c.id);
-                        }}
-                        style={{
-                          position: 'absolute',
-                          top: '-6px',
-                          right: '-6px',
-                          width: '16px',
-                          height: '16px',
-                          padding: 0,
-                          borderRadius: '50%',
-                          border: '1px solid #FFFFFF',
-                          backgroundColor: '#8A3B4B',
-                          color: '#FFFFFF',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          fontSize: '10px',
-                          lineHeight: 1,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                  <button
-                    type="button"
-                    title="Adicionar nova cor"
-                    aria-label="Adicionar nova cor"
-                    onClick={() => setShowColorPicker((prev) => !prev)}
-                    style={{
-                      width: '28px',
-                      height: '28px',
-                      padding: 0,
-                      borderRadius: '50%',
-                      border: '1.5px dashed var(--accent)',
-                      background: 'var(--bg-soft-pink)',
-                      color: 'var(--accent)',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <line x1="12" y1="5" x2="12" y2="19" />
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                    </svg>
-                  </button>
-                </div>
-
-                {showColorPicker && (
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                      marginTop: '10px',
-                    }}
-                  >
-                    <input
-                      type="color"
-                      value={newColorHex}
-                      onChange={(e) => setNewColorHex(e.target.value)}
-                      style={{
-                        width: '44px',
-                        height: '36px',
-                        padding: '2px',
-                        borderRadius: '8px',
-                        cursor: 'pointer',
-                      }}
-                    />
                     <button
+                      key={c.id}
                       type="button"
-                      className="btn-soft-pill"
-                      style={{ padding: '7px 14px', fontSize: '12.5px' }}
-                      onClick={handleAddCustomColor}
-                    >
-                      Adicionar cor
-                    </button>
-                  </div>
-                )}
+                      title={c.label}
+                      aria-label={c.label}
+                      className={`color-swatch-btn ${
+                        form.cores.includes(c.id) ? 'active' : ''
+                      }`}
+                      style={{ backgroundColor: c.hex }}
+                      onClick={() => toggleColor(c.id)}
+                    />
+                  ))}
+                </div>
               </div>
 
               <div className="admin-field full">
@@ -790,50 +722,169 @@ export default function Admin() {
             </div>
           </form>
 
-          <div className="admin-panel">
-            <h2 className="admin-panel-title">
-              Peças no catálogo ({products.length})
-            </h2>
-            <p className="admin-panel-sub">
-              Roupas ativas disponíveis para os clientes.
-            </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div className="admin-panel">
+              <h2 className="admin-panel-title">
+                Peças no catálogo ({products.length})
+              </h2>
+              <p className="admin-panel-sub">
+                Roupas ativas disponíveis para os clientes.
+              </p>
 
-            {products.length === 0 ? (
-              <div className="chart-empty">
-                Nenhuma roupa cadastrada ainda.
-              </div>
-            ) : (
-              <div className="admin-prod-list">
-                {products.map((p) => (
-                  <div key={p.id} className="admin-prod-item">
-                    <div className="admin-prod-info">
-                      <strong>{p.nome}</strong>
-                      <span>
-                        {p.tipo} • {formatBRL(Number(p.preco))} • Tam:{' '}
-                        {p.tamanhos}
-                      </span>
+              {products.length === 0 ? (
+                <div className="chart-empty">
+                  Nenhuma roupa cadastrada ainda.
+                </div>
+              ) : (
+                <div className="admin-prod-list">
+                  {products.map((p) => (
+                    <div key={p.id} className="admin-prod-item">
+                      <div className="admin-prod-info">
+                        <strong>{p.nome}</strong>
+                        <span>
+                          {p.tipo} • {formatBRL(Number(p.preco))} • Tam:{' '}
+                          {p.tamanhos}
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px' }}>
+                        <button
+                          type="button"
+                          className="btn-soft-pill"
+                          style={{ padding: '6px 12px', fontSize: '12px' }}
+                          onClick={() => handleEditClick(p)}
+                        >
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          className="admin-remove-btn"
+                          onClick={() => handleRemoveProduct(p.id)}
+                        >
+                          Remover
+                        </button>
+                      </div>
                     </div>
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      <button
-                        type="button"
-                        className="btn-soft-pill"
-                        style={{ padding: '6px 12px', fontSize: '12px' }}
-                        onClick={() => handleEditClick(p)}
-                      >
-                        Editar
-                      </button>
-                      <button
-                        type="button"
-                        className="admin-remove-btn"
-                        onClick={() => handleRemoveProduct(p.id)}
-                      >
-                        Remover
-                      </button>
-                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="admin-panel">
+              <h2 className="admin-panel-title">Gerenciar cores</h2>
+              <p className="admin-panel-sub">
+                Adicione ou remova as cores disponíveis para o catálogo.
+              </p>
+
+              <div
+                className="color-swatches"
+                style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}
+              >
+                {availableColors.map((c) => (
+                  <div
+                    key={c.id}
+                    style={{ position: 'relative', display: 'inline-flex' }}
+                  >
+                    <span
+                      title={c.label}
+                      className="color-swatch-btn"
+                      style={{ backgroundColor: c.hex, display: 'inline-block' }}
+                    />
+                    <button
+                      type="button"
+                      title={`Excluir cor ${c.label}`}
+                      aria-label={`Excluir cor ${c.label}`}
+                      onClick={() => handleRemoveColor(c.id)}
+                      style={{
+                        position: 'absolute',
+                        top: '-6px',
+                        right: '-6px',
+                        width: '16px',
+                        height: '16px',
+                        padding: 0,
+                        borderRadius: '50%',
+                        border: '1px solid #FFFFFF',
+                        backgroundColor: '#8A3B4B',
+                        color: '#FFFFFF',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '10px',
+                        lineHeight: 1,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      ×
+                    </button>
                   </div>
                 ))}
+
+                <button
+                  type="button"
+                  title="Adicionar nova cor"
+                  aria-label="Adicionar nova cor"
+                  onClick={() => setShowColorPicker((prev) => !prev)}
+                  style={{
+                    width: '28px',
+                    height: '28px',
+                    padding: 0,
+                    borderRadius: '50%',
+                    border: '1.5px dashed var(--accent)',
+                    background: 'var(--bg-soft-pink)',
+                    color: 'var(--accent)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                </button>
               </div>
-            )}
+
+              {showColorPicker && (
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    marginTop: '14px',
+                  }}
+                >
+                  <input
+                    type="color"
+                    value={newColorHex}
+                    onChange={(e) => setNewColorHex(e.target.value)}
+                    style={{
+                      width: '44px',
+                      height: '36px',
+                      padding: '2px',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="btn-soft-pill"
+                    style={{ padding: '7px 14px', fontSize: '12.5px' }}
+                    onClick={handleAddCustomColor}
+                  >
+                    Adicionar cor
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}

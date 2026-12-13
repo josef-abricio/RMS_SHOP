@@ -70,6 +70,24 @@ CREATE TABLE IF NOT EXISTS produtos (
 );
 
 -- ------------------------------------------------------------
+-- 3.1 Cores do catálogo
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS cores (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  color_id VARCHAR(40) NOT NULL UNIQUE,
+  label VARCHAR(80) NOT NULL,
+  hex VARCHAR(9) NOT NULL,
+  criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT IGNORE INTO cores (color_id, label, hex) VALUES
+  ('rose', 'Rosé', '#D48A95'),
+  ('burgundy', 'Bordô', '#8A3B4B'),
+  ('blush', 'Blush', '#F6D3DA'),
+  ('green', 'Verde', '#1E633D'),
+  ('cream', 'Marfim', '#FDF3F5');
+
+-- ------------------------------------------------------------
 -- 4. Favoritos
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS favoritos (

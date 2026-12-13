@@ -24,6 +24,7 @@ export default function Roupas() {
     tipoParam !== null ? tipoParam : queryParam || showAll ? '' : 'Vestidos';
 
   const [products, setProducts] = useState([]);
+  const [paletteColors, setPaletteColors] = useState(COLOR_OPTIONS);
   const [selectedSize, setSelectedSize] = useState('');
   const [maxPrice, setMaxPrice] = useState(250);
   const [selectedColor, setSelectedColor] = useState('');
@@ -44,6 +45,21 @@ export default function Roupas() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${API_URL}/api/cores`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((rows) => {
+        if (!cancelled && Array.isArray(rows) && rows.length > 0) {
+          setPaletteColors(rows);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const handleTypeChange = (type) => {
     const next = new URLSearchParams(searchParams);
     next.delete('all');
@@ -53,7 +69,7 @@ export default function Roupas() {
 
   const availableColors = useMemo(() => {
     const map = new Map();
-    COLOR_OPTIONS.forEach((c) => map.set(c.id, c));
+    paletteColors.forEach((c) => map.set(c.id, c));
     products.forEach((p) => {
       (p.colors || []).forEach((id) => {
         if (!map.has(id)) {
@@ -66,7 +82,7 @@ export default function Roupas() {
       });
     });
     return Array.from(map.values());
-  }, [products]);
+  }, [paletteColors, products]);
 
   const handleClear = () => {
     setSelectedSize('');

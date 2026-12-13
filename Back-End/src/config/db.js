@@ -17,9 +17,38 @@ const pool = mysql.createPool({
   queueLimit: 0,
 });
 
+const DEFAULT_COLORS = [
+  ['rose', 'Rosé', '#D48A95'],
+  ['burgundy', 'Bordô', '#8A3B4B'],
+  ['blush', 'Blush', '#F6D3DA'],
+  ['green', 'Verde', '#1E633D'],
+  ['cream', 'Marfim', '#FDF3F5'],
+];
+
 export async function ensureSchema() {
   try {
     const dbName = process.env.DB_NAME || 'ramos_shop';
+
+    await pool.query(
+      `CREATE TABLE IF NOT EXISTS cores (
+         id INT AUTO_INCREMENT PRIMARY KEY,
+         color_id VARCHAR(40) NOT NULL UNIQUE,
+         label VARCHAR(80) NOT NULL,
+         hex VARCHAR(9) NOT NULL,
+         criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+       )`
+    );
+
+    const [[colorCount]] = await pool.query(
+      'SELECT COUNT(*) AS total FROM cores'
+    );
+    if (Number(colorCount.total) === 0) {
+      await pool.query(
+        'INSERT INTO cores (color_id, label, hex) VALUES ?',
+        [DEFAULT_COLORS]
+      );
+    }
+
     const [cols] = await pool.query(
       `SELECT COLUMN_NAME, IS_NULLABLE
        FROM INFORMATION_SCHEMA.COLUMNS
