@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS produtos (
   tipo VARCHAR(60) NOT NULL,
   preco DECIMAL(10, 2) NOT NULL,
   tamanhos VARCHAR(60) NOT NULL COMMENT 'Ex: P,M,G,GG',
-  cor VARCHAR(40) NOT NULL,
+  cor VARCHAR(255) NOT NULL DEFAULT 'rose',
   imagem_url MEDIUMTEXT NULL,
   descricao TEXT NULL,
   composicao VARCHAR(120) NULL,

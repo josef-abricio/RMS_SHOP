@@ -79,6 +79,11 @@ export async function ensureSchema() {
           'ALTER TABLE produtos MODIFY COLUMN imagem_url MEDIUMTEXT NULL'
         );
       }
+      if (pNames.has('cor')) {
+        await pool.query(
+          "ALTER TABLE produtos MODIFY COLUMN cor VARCHAR(255) NOT NULL DEFAULT 'rose'"
+        );
+      }
       if (!pNames.has('descricao')) {
         await pool.query(
           'ALTER TABLE produtos ADD COLUMN descricao TEXT NULL AFTER imagem_url'

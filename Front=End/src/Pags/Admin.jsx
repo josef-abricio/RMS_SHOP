@@ -2,7 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import '../assets/Admin.css';
 import Layout from '../assets/components/Layout';
 import { useAuth } from '../context/AuthContext';
-import { formatBRL } from '../data/mockData';
+import {
+  COLOR_OPTIONS,
+  formatBRL,
+  resolveColorHex,
+  resolveColorLabel,
+} from '../data/mockData';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 const ALL_SIZES = ['P', 'M', 'G', 'GG'];
@@ -36,16 +41,15 @@ export default function Admin() {
     categoria: 'Vestido',
     tipo: 'Vestidos',
     preco: '',
-    cor: 'rose',
+    cores: ['rose'],
     tamanhos: ['P', 'M', 'G'],
     imagem_url: '',
     descricao: '',
-    composicao: '',
-    gramatura: '',
-    modelagem: '',
-    cuidados: '',
     destaque: true,
   });
+  const [customColors, setCustomColors] = useState([]);
+  const [showColorPicker, setShowColorPicker] = useState(false);
+  const [newColorHex, setNewColorHex] = useState('#D48A95');
   const [submitting, setSubmitting] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -102,6 +106,56 @@ export default function Admin() {
     loadAll();
   }, [loadAll]);
 
+  const availableColors = (() => {
+    const map = new Map();
+    COLOR_OPTIONS.forEach((c) => map.set(c.id, c));
+    customColors.forEach((hex) =>
+      map.set(hex, { id: hex, label: hex.toUpperCase(), hex })
+    );
+    products.forEach((p) => {
+      if (!p.cor) return;
+      String(p.cor)
+        .split(',')
+        .map((c) => c.trim())
+        .filter(Boolean)
+        .forEach((id) => {
+          if (!map.has(id)) {
+            map.set(id, {
+              id,
+              label: resolveColorLabel(id),
+              hex: resolveColorHex(id),
+            });
+          }
+        });
+    });
+    return Array.from(map.values());
+  })();
+
+  const toggleColor = (colorId) => {
+    setForm((prev) => {
+      const exists = prev.cores.includes(colorId);
+      if (exists && prev.cores.length === 1) return prev;
+      return {
+        ...prev,
+        cores: exists
+          ? prev.cores.filter((c) => c !== colorId)
+          : [...prev.cores, colorId],
+      };
+    });
+  };
+
+  const handleAddCustomColor = () => {
+    const hex = newColorHex.toUpperCase();
+    if (!customColors.includes(hex)) {
+      setCustomColors((prev) => [...prev, hex]);
+    }
+    setForm((prev) => ({
+      ...prev,
+      cores: prev.cores.includes(hex) ? prev.cores : [...prev.cores, hex],
+    }));
+    setShowColorPicker(false);
+  };
+
   const toggleSize = (size) => {
     setForm((prev) => {
       const exists = prev.tamanhos.includes(size);
@@ -122,14 +176,10 @@ export default function Admin() {
       categoria: 'Vestido',
       tipo: 'Vestidos',
       preco: '',
-      cor: 'rose',
+      cores: ['rose'],
       tamanhos: ['P', 'M', 'G'],
       imagem_url: '',
       descricao: '',
-      composicao: '',
-      gramatura: '',
-      modelagem: '',
-      cuidados: '',
       destaque: true,
     });
     setImageName('');
@@ -137,19 +187,21 @@ export default function Admin() {
 
   const handleEditClick = (p) => {
     setEditingId(p.id);
+    const parsedColors = p.cor
+      ? String(p.cor)
+          .split(',')
+          .map((c) => c.trim())
+          .filter(Boolean)
+      : ['rose'];
     setForm({
       nome: p.nome || '',
       categoria: p.categoria || 'Vestido',
       tipo: p.tipo || 'Vestidos',
       preco: p.preco ?? '',
-      cor: p.cor || 'rose',
+      cores: parsedColors.length > 0 ? parsedColors : ['rose'],
       tamanhos: p.tamanhos ? p.tamanhos.split(',') : ['P', 'M', 'G'],
       imagem_url: p.imagem_url || '',
       descricao: p.descricao === 'Ausência' ? '' : p.descricao || '',
-      composicao: p.composicao === 'Ausência' ? '' : p.composicao || '',
-      gramatura: p.gramatura === 'Ausência' ? '' : p.gramatura || '',
-      modelagem: p.modelagem === 'Ausência' ? '' : p.modelagem || '',
-      cuidados: p.cuidados === 'Ausência' ? '' : p.cuidados || '',
       destaque: Boolean(p.destaque),
     });
     setImageName(p.imagem_url ? 'Imagem atual' : '');
@@ -170,7 +222,10 @@ export default function Admin() {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          cor: form.cores.join(','),
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -557,56 +612,80 @@ export default function Admin() {
                 />
               </div>
 
-              <div className="admin-field">
-                <label htmlFor="prod-comp">Composição</label>
-                <input
-                  id="prod-comp"
-                  type="text"
-                  placeholder="Ex: 100% Algodão orgânico"
-                  value={form.composicao}
-                  onChange={(e) =>
-                    setForm({ ...form, composicao: e.target.value })
-                  }
-                />
-              </div>
+              <div className="admin-field full">
+                <label>Cores disponíveis</label>
+                <div
+                  className="color-swatches"
+                  style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}
+                >
+                  {availableColors.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      title={c.label}
+                      aria-label={c.label}
+                      className={`color-swatch-btn ${
+                        form.cores.includes(c.id) ? 'active' : ''
+                      }`}
+                      style={{ backgroundColor: c.hex }}
+                      onClick={() => toggleColor(c.id)}
+                    />
+                  ))}
+                  <button
+                    type="button"
+                    title="Adicionar nova cor"
+                    aria-label="Adicionar nova cor"
+                    onClick={() => setShowColorPicker((prev) => !prev)}
+                    style={{
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '50%',
+                      border: '1.5px dashed var(--accent)',
+                      background: 'var(--bg-soft-pink)',
+                      color: 'var(--accent)',
+                      fontSize: '18px',
+                      fontWeight: 700,
+                      lineHeight: 1,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    +
+                  </button>
+                </div>
 
-              <div className="admin-field">
-                <label htmlFor="prod-gram">Gramatura</label>
-                <input
-                  id="prod-gram"
-                  type="text"
-                  placeholder="Ex: 180 g/m²"
-                  value={form.gramatura}
-                  onChange={(e) =>
-                    setForm({ ...form, gramatura: e.target.value })
-                  }
-                />
-              </div>
-
-              <div className="admin-field">
-                <label htmlFor="prod-mod">Modelagem</label>
-                <input
-                  id="prod-mod"
-                  type="text"
-                  placeholder="Ex: Reta com gola careca"
-                  value={form.modelagem}
-                  onChange={(e) =>
-                    setForm({ ...form, modelagem: e.target.value })
-                  }
-                />
-              </div>
-
-              <div className="admin-field">
-                <label htmlFor="prod-cuid">Cuidados</label>
-                <input
-                  id="prod-cuid"
-                  type="text"
-                  placeholder="Ex: Lavagem suave a 30 °C"
-                  value={form.cuidados}
-                  onChange={(e) =>
-                    setForm({ ...form, cuidados: e.target.value })
-                  }
-                />
+                {showColorPicker && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '10px',
+                      marginTop: '10px',
+                    }}
+                  >
+                    <input
+                      type="color"
+                      value={newColorHex}
+                      onChange={(e) => setNewColorHex(e.target.value)}
+                      style={{
+                        width: '44px',
+                        height: '36px',
+                        padding: '2px',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="btn-soft-pill"
+                      style={{ padding: '7px 14px', fontSize: '12.5px' }}
+                      onClick={handleAddCustomColor}
+                    >
+                      Adicionar cor
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div className="admin-field full">

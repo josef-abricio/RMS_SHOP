@@ -3,7 +3,12 @@ import { useSearchParams } from 'react-router-dom';
 import '../assets/Roupas.css';
 import Layout from '../assets/components/Layout';
 import ProductCard from '../assets/components/ProductCard';
-import { mapApiProduct } from '../data/mockData';
+import {
+  COLOR_OPTIONS,
+  mapApiProduct,
+  resolveColorHex,
+  resolveColorLabel,
+} from '../data/mockData';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 const CLOTHING_TYPES = ['Vestidos', 'Conjuntos', 'Blusas', 'Formal'];
@@ -21,6 +26,7 @@ export default function Roupas() {
   const [products, setProducts] = useState([]);
   const [selectedSize, setSelectedSize] = useState('');
   const [maxPrice, setMaxPrice] = useState(250);
+  const [selectedColor, setSelectedColor] = useState('');
   const [sortBy, setSortBy] = useState('relevante');
 
   useEffect(() => {
@@ -45,9 +51,27 @@ export default function Roupas() {
     setSearchParams(next);
   };
 
+  const availableColors = useMemo(() => {
+    const map = new Map();
+    COLOR_OPTIONS.forEach((c) => map.set(c.id, c));
+    products.forEach((p) => {
+      (p.colors || []).forEach((id) => {
+        if (!map.has(id)) {
+          map.set(id, {
+            id,
+            label: resolveColorLabel(id),
+            hex: resolveColorHex(id),
+          });
+        }
+      });
+    });
+    return Array.from(map.values());
+  }, [products]);
+
   const handleClear = () => {
     setSelectedSize('');
     setMaxPrice(250);
+    setSelectedColor('');
     setSortBy('relevante');
     setSearchParams({ all: '1' });
   };
@@ -58,6 +82,12 @@ export default function Roupas() {
       if (selectedType && p.type !== selectedType) return false;
       if (selectedSize && !p.sizes.includes(selectedSize)) return false;
       if (p.price > maxPrice) return false;
+      if (
+        selectedColor &&
+        !(p.colors || [p.color]).includes(selectedColor)
+      ) {
+        return false;
+      }
       if (
         q &&
         !p.name.toLowerCase().includes(q) &&
@@ -84,6 +114,7 @@ export default function Roupas() {
     selectedType,
     selectedSize,
     maxPrice,
+    selectedColor,
     sortBy,
     queryParam,
   ]);
@@ -186,6 +217,29 @@ export default function Roupas() {
             <div className="price-bounds">
               <span>R$ 0</span>
               <span>R$ 250</span>
+            </div>
+          </div>
+
+          <div className="filter-group">
+            <div className="filter-group-title">Cor</div>
+            <div className="color-swatches">
+              {availableColors.map((color) => (
+                <button
+                  key={color.id}
+                  type="button"
+                  title={color.label}
+                  aria-label={color.label}
+                  className={`color-swatch-btn ${
+                    selectedColor === color.id ? 'active' : ''
+                  }`}
+                  style={{ backgroundColor: color.hex }}
+                  onClick={() =>
+                    setSelectedColor((prev) =>
+                      prev === color.id ? '' : color.id
+                    )
+                  }
+                />
+              ))}
             </div>
           </div>
         </aside>

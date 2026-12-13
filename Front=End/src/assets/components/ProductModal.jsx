@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { formatBRL } from '../../data/mockData';
+import {
+  formatBRL,
+  resolveColorHex,
+  resolveColorLabel,
+} from '../../data/mockData';
 
 const ALL_SIZES = ['P', 'M', 'G', 'GG'];
 
@@ -16,12 +20,9 @@ export default function ProductModal({
 
   if (!product) return null;
 
-  const specs = product.specs || {
-    composicao: '100% Algodão',
-    gramatura: '180 g/m²',
-    modelagem: 'Confortável',
-    cuidados: 'Lavagem suave a 30 °C',
-  };
+  const colors = product.colors?.length
+    ? product.colors
+    : [product.color || 'rose'];
 
   return (
     <div
@@ -67,22 +68,23 @@ export default function ProductModal({
           <h3 className="product-modal-section-label">Descrição técnica</h3>
           <p className="product-modal-desc">{product.description}</p>
 
-          <div className="product-modal-specs">
-            <div className="product-modal-spec-item">
-              <span>Composição</span>
-              <strong>{specs.composicao}</strong>
-            </div>
-            <div className="product-modal-spec-item">
-              <span>Gramatura</span>
-              <strong>{specs.gramatura}</strong>
-            </div>
-            <div className="product-modal-spec-item">
-              <span>Modelagem</span>
-              <strong>{specs.modelagem}</strong>
-            </div>
-            <div className="product-modal-spec-item">
-              <span>Cuidados</span>
-              <strong>{specs.cuidados}</strong>
+          <div className="product-modal-size-section" style={{ marginBottom: '14px' }}>
+            <span className="product-modal-size-label">Cores disponíveis</span>
+            <div className="color-swatches" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              {colors.map((c) => (
+                <span
+                  key={c}
+                  title={resolveColorLabel(c)}
+                  style={{
+                    width: '24px',
+                    height: '24px',
+                    borderRadius: '50%',
+                    backgroundColor: resolveColorHex(c),
+                    border: '2px solid #E5D4D8',
+                    display: 'inline-block',
+                  }}
+                />
+              ))}
             </div>
           </div>
 

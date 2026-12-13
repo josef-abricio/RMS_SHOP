@@ -42,10 +42,6 @@ router.post('/produtos', async (req, res) => {
       cor,
       imagem_url,
       descricao,
-      composicao,
-      gramatura,
-      modelagem,
-      cuidados,
       destaque,
     } = req.body;
 
@@ -65,6 +61,9 @@ router.post('/produtos', async (req, res) => {
     const tamanhosStr = Array.isArray(tamanhos)
       ? tamanhos.join(',')
       : tamanhos || 'P,M,G';
+    const corStr = Array.isArray(cor)
+      ? cor.filter(Boolean).join(',')
+      : cor || 'rose';
 
     const [result] = await pool.query(
       `INSERT INTO produtos
@@ -74,15 +73,15 @@ router.post('/produtos', async (req, res) => {
         nome.trim(),
         categoria.trim(),
         tipo.trim(),
-        Number(preco),
+        precoNum,
         tamanhosStr,
-        cor || 'rose',
+        corStr,
         imagem_url?.trim() || null,
         descricao?.trim() || 'Ausência',
-        composicao?.trim() || 'Ausência',
-        gramatura?.trim() || 'Ausência',
-        modelagem?.trim() || 'Ausência',
-        cuidados?.trim() || 'Ausência',
+        'Ausência',
+        'Ausência',
+        'Ausência',
+        'Ausência',
         destaque ? 1 : 0,
       ]
     );
@@ -105,12 +104,9 @@ router.put('/produtos/:id', async (req, res) => {
       tipo,
       preco,
       tamanhos,
+      cor,
       imagem_url,
       descricao,
-      composicao,
-      gramatura,
-      modelagem,
-      cuidados,
       destaque,
     } = req.body;
 
@@ -130,24 +126,24 @@ router.put('/produtos/:id', async (req, res) => {
     const tamanhosStr = Array.isArray(tamanhos)
       ? tamanhos.join(',')
       : tamanhos || 'P,M,G';
+    const corStr = Array.isArray(cor)
+      ? cor.filter(Boolean).join(',')
+      : cor || 'rose';
 
     await pool.query(
       `UPDATE produtos
-       SET nome = ?, categoria = ?, tipo = ?, preco = ?, tamanhos = ?, imagem_url = ?,
-           descricao = ?, composicao = ?, gramatura = ?, modelagem = ?, cuidados = ?, destaque = ?
+       SET nome = ?, categoria = ?, tipo = ?, preco = ?, tamanhos = ?, cor = ?, imagem_url = ?,
+           descricao = ?, destaque = ?
        WHERE id = ? AND ativo = 1`,
       [
         nome.trim(),
         categoria.trim(),
         tipo.trim(),
-        Number(preco),
+        precoNum,
         tamanhosStr,
+        corStr,
         imagem_url?.trim() || null,
         descricao?.trim() || 'Ausência',
-        composicao?.trim() || 'Ausência',
-        gramatura?.trim() || 'Ausência',
-        modelagem?.trim() || 'Ausência',
-        cuidados?.trim() || 'Ausência',
         destaque ? 1 : 0,
         req.params.id,
       ]

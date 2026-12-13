@@ -11,7 +11,29 @@ export function isAdminEmail(email) {
   return Boolean(email && ADMIN_EMAILS.includes(email.trim().toLowerCase()));
 }
 
+export function resolveColorHex(colorId) {
+  if (!colorId) return '#D48A95';
+  const trimmed = colorId.trim();
+  if (trimmed.startsWith('#')) return trimmed;
+  const found = COLOR_OPTIONS.find((c) => c.id === trimmed);
+  return found ? found.hex : '#D48A95';
+}
+
+export function resolveColorLabel(colorId) {
+  if (!colorId) return 'Rosé';
+  const trimmed = colorId.trim();
+  const found = COLOR_OPTIONS.find((c) => c.id === trimmed);
+  return found ? found.label : trimmed.toUpperCase();
+}
+
 export function mapApiProduct(p) {
+  const rawColors = p.cor
+    ? String(p.cor)
+        .split(',')
+        .map((c) => c.trim())
+        .filter(Boolean)
+    : ['rose'];
+
   return {
     id: p.id,
     name: p.nome,
@@ -19,16 +41,11 @@ export function mapApiProduct(p) {
     type: p.tipo,
     price: Number(p.preco),
     sizes: p.tamanhos ? p.tamanhos.split(',') : ['P', 'M', 'G'],
-    color: p.cor || 'rose',
+    color: rawColors[0] || 'rose',
+    colors: rawColors,
     image: p.imagem_url || vestidoImg,
     featured: Boolean(p.destaque),
     description: p.descricao || 'Ausência',
-    specs: {
-      composicao: p.composicao || 'Ausência',
-      gramatura: p.gramatura || 'Ausência',
-      modelagem: p.modelagem || 'Ausência',
-      cuidados: p.cuidados || 'Ausência',
-    },
   };
 }
 
