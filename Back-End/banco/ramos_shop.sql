@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   avatar_url VARCHAR(255) NULL,
   reset_codigo VARCHAR(10) NULL,
   reset_expira DATETIME NULL,
+  aceite_privacidade_em DATETIME NULL,
   whatsapp VARCHAR(25) NULL,
   cpf VARCHAR(20) NULL,
   data_nascimento VARCHAR(20) NULL,

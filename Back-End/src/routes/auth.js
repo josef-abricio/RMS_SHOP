@@ -34,11 +34,17 @@ function handleDbError(res, err, fallbackMessage) {
 
 router.post('/register', async (req, res) => {
   try {
-    const { nome_completo, email, senha } = req.body;
+    const { nome_completo, email, senha, aceite_privacidade } = req.body;
     if (!nome_completo || !email || !senha) {
       return res
         .status(400)
         .json({ erro: 'Nome completo, e-mail e senha são obrigatórios.' });
+    }
+
+    if (!aceite_privacidade) {
+      return res.status(400).json({
+        erro: 'É necessário aceitar a Política de Privacidade para criar uma conta.',
+      });
     }
 
     if (senha.length < 6) {
@@ -59,7 +65,7 @@ router.post('/register', async (req, res) => {
     const normalizedEmail = email.trim().toLowerCase();
 
     const [result] = await pool.query(
-      'INSERT INTO usuarios (nome_completo, email, senha_hash) VALUES (?, ?, ?)',
+      'INSERT INTO usuarios (nome_completo, email, senha_hash, aceite_privacidade_em) VALUES (?, ?, ?, NOW())',
       [nome_completo.trim(), normalizedEmail, senha_hash]
     );
 
@@ -166,8 +172,10 @@ router.post('/forgot-password', async (req, res) => {
     console.log(`[Ramos Shop] Código de recuperação para ${normalizedEmail}: ${codigo}`);
 
     return res.json({
-      mensagem: 'Código de verificação enviado! Válido por 15 minutos.',
-      ...(process.env.NODE_ENV !== 'production' ? { codigo_dev: codigo } : {}),
+      mensagem: 'Se o e-mail estiver cadastrado, enviaremos um código válido por 15 minutos.',
+      ...(process.env.ALLOW_DEV_RESET_CODE === 'true'
+        ? { codigo_dev: codigo }
+        : {}),
     });
   } catch (err) {
     return handleDbError(res, err, 'Erro ao gerar código de recuperação.');

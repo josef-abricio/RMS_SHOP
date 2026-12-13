@@ -60,7 +60,7 @@ export default function RodapePage() {
           <h4>Contato</h4>
           <ul>
             <li>WhatsApp: +55 859211700205</li>
-            <li>Email: rmslarissa09@gamil.com</li>
+            <li>Email: rmslarissa09@gmail.com</li>
             <li>Seg. a Sex., 9h às 18h</li>
           </ul>
         </div>
@@ -68,7 +68,21 @@ export default function RodapePage() {
 
       <div className="footer-bottom">
         <span>© 2026 Ramos Shop. Todos os direitos reservados.</span>
-        <span>Moda casual feminina</span>
+        <div style={{ display: 'flex', gap: '18px', alignItems: 'center' }}>
+          <button
+            type="button"
+            style={{
+              fontSize: '12px',
+              fontWeight: 600,
+              textDecoration: 'underline',
+              color: '#2E1A1E',
+            }}
+            onClick={() => navigate('/privacidade')}
+          >
+            Política de Privacidade (LGPD)
+          </button>
+          <span>Moda casual feminina</span>
+        </div>
       </div>
     </footer>
   );

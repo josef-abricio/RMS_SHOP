@@ -77,4 +77,35 @@ router.put('/endereco', async (req, res) => {
   }
 });
 
+router.delete('/conta', async (req, res) => {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    await conn.query(
+      `DELETE pi FROM pedido_itens pi
+       INNER JOIN pedidos p ON p.id = pi.pedido_id
+       WHERE p.usuario_id = ?`,
+      [req.userId]
+    );
+    await conn.query('DELETE FROM pedidos WHERE usuario_id = ?', [req.userId]);
+    await conn.query('DELETE FROM favoritos WHERE usuario_id = ?', [
+      req.userId,
+    ]);
+    await conn.query('DELETE FROM enderecos WHERE usuario_id = ?', [
+      req.userId,
+    ]);
+    await conn.query('DELETE FROM usuarios WHERE id = ?', [req.userId]);
+
+    await conn.commit();
+    return res.json({ mensagem: 'Conta e dados excluídos com sucesso.' });
+  } catch (err) {
+    await conn.rollback();
+    console.error(err);
+    return res.status(500).json({ erro: 'Erro ao excluir conta.' });
+  } finally {
+    conn.release();
+  }
+});
+
 export default router;

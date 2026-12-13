@@ -23,6 +23,7 @@ export default function Cadastro({
   const [senha, setSenha] = useState('');
   const [codigo, setCodigo] = useState('');
   const [novaSenha, setNovaSenha] = useState('');
+  const [aceitePrivacidade, setAceitePrivacidade] = useState(false);
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState('');
   const [info, setInfo] = useState('');
@@ -76,8 +77,14 @@ export default function Cadastro({
         return;
       }
 
+      if (isRegister && !aceitePrivacidade) {
+        throw new Error(
+          'Marque que você leu e concorda com a Política de Privacidade.'
+        );
+      }
+
       const usuario = isRegister
-        ? await register(nome, email, senha)
+        ? await register(nome, email, senha, aceitePrivacidade)
         : await login(email, senha);
       onSuccess?.(
         isRegister
@@ -293,6 +300,40 @@ export default function Cadastro({
                 Esqueceu sua senha?
               </button>
             </div>
+          )}
+
+          {isRegister && (
+            <label
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontSize: '12.5px',
+                color: '#7A6368',
+                cursor: 'pointer',
+                padding: '0 4px',
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={aceitePrivacidade}
+                onChange={(e) => setAceitePrivacidade(e.target.checked)}
+                style={{ accentColor: '#8A3B4B', width: '15px', height: '15px' }}
+                required
+              />
+              <span>
+                Li e concordo com a{' '}
+                <a
+                  href="/privacidade"
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ color: '#8A3B4B', fontWeight: 600, textDecoration: 'underline' }}
+                >
+                  Política de Privacidade
+                </a>
+                .
+              </span>
+            </label>
           )}
 
           <button type="submit" className="loginButton" disabled={loading}>

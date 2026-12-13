@@ -51,6 +51,11 @@ export async function ensureSchema() {
         'ALTER TABLE usuarios ADD COLUMN reset_expira DATETIME NULL AFTER reset_codigo'
       );
     }
+    if (!names.has('aceite_privacidade_em')) {
+      await pool.query(
+        'ALTER TABLE usuarios ADD COLUMN aceite_privacidade_em DATETIME NULL AFTER reset_expira'
+      );
+    }
 
     const senhaCol = cols.find((c) => c.COLUMN_NAME === 'senha_hash');
     if (senhaCol && senhaCol.IS_NULLABLE === 'NO') {

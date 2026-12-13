@@ -72,10 +72,10 @@ export function AuthProvider({ children }) {
   const login = (email, senha) =>
     requestAuth('/api/auth/login', { email, senha }, 'Não foi possível entrar.');
 
-  const register = (nome_completo, email, senha) =>
+  const register = (nome_completo, email, senha, aceite_privacidade) =>
     requestAuth(
       '/api/auth/register',
-      { nome_completo, email, senha },
+      { nome_completo, email, senha, aceite_privacidade },
       'Não foi possível cadastrar.'
     );
 

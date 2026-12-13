@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import '../assets/Pedidos.css';
 import Layout from '../assets/components/Layout';
 import NavegationPedidos from '../assets/components/NavegationPedidos';
@@ -7,7 +8,8 @@ import { useAuth } from '../context/AuthContext';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 export default function Dados() {
-  const { user, token, updateUser } = useAuth();
+  const navigate = useNavigate();
+  const { user, token, updateUser, logout } = useAuth();
 
   const [personal, setPersonal] = useState({
     fullName: user?.nome_completo || '',
@@ -27,6 +29,7 @@ export default function Dados() {
 
   const [savingPersonal, setSavingPersonal] = useState(false);
   const [savingAddress, setSavingAddress] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
   const [toast, setToast] = useState('');
 
   const showToast = (msg) => {
@@ -166,6 +169,33 @@ export default function Dados() {
       showToast('Não foi possível conectar ao servidor.');
     } finally {
       setSavingAddress(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!token) return;
+    const confirmed = window.confirm(
+      'Tem certeza de que deseja excluir permanentemente sua conta e todos os seus dados (LGPD)? Essa ação não pode ser desfeita.'
+    );
+    if (!confirmed) return;
+
+    setDeletingAccount(true);
+    try {
+      const res = await fetch(`${API_URL}/api/usuario/conta`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.erro || 'Erro ao excluir conta.');
+        return;
+      }
+      logout();
+      navigate('/');
+    } catch {
+      showToast('Não foi possível conectar ao servidor.');
+    } finally {
+      setDeletingAccount(false);
     }
   };
 
@@ -391,6 +421,48 @@ export default function Dados() {
                   </button>
                 </div>
               </form>
+
+              <div className="dados-card">
+                <div className="dados-card-header">
+                  <h2>Privacidade e exclusão de conta</h2>
+                  <span className="dados-badge">LGPD</span>
+                </div>
+                <p
+                  style={{
+                    fontSize: '13.5px',
+                    lineHeight: 1.6,
+                    color: 'var(--text-secondary)',
+                    marginBottom: '16px',
+                  }}
+                >
+                  De acordo com a LGPD (Lei nº 13.709/2018), você pode consultar
+                  nossa{' '}
+                  <a
+                    href="/privacidade"
+                    style={{
+                      color: 'var(--accent)',
+                      fontWeight: 600,
+                      textDecoration: 'underline',
+                    }}
+                  >
+                    Política de Privacidade
+                  </a>{' '}
+                  ou excluir permanentemente sua conta e todos os dados
+                  vinculados a ela.
+                </p>
+                <div className="dados-card-footer" style={{ marginTop: 0 }}>
+                  <button
+                    type="button"
+                    className="btn-soft-pill"
+                    disabled={deletingAccount}
+                    onClick={handleDeleteAccount}
+                  >
+                    {deletingAccount
+                      ? 'Excluindo...'
+                      : 'Excluir minha conta'}
+                  </button>
+                </div>
+              </div>
             </div>
           )}
         </section>

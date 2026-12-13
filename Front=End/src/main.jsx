@@ -13,6 +13,7 @@ import Pedidos from './Pags/Pedidos.jsx';
 import Favoritos from './Pags/Favoritos.jsx';
 import Dados from './Pags/Dados.jsx';
 import Admin from './Pags/Admin.jsx';
+import Privacidade from './Pags/Privacidade.jsx';
 import { isAdminEmail } from './data/mockData.js';
 
 function ProtectedRoute({ children }) {
@@ -74,6 +75,10 @@ const router = createBrowserRouter([
         <Admin />
       </AdminRoute>
     ),
+  },
+  {
+    path: '/privacidade',
+    element: <Privacidade />,
   },
 ]);
 
