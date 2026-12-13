@@ -55,6 +55,13 @@ router.post('/produtos', async (req, res) => {
       });
     }
 
+    const precoNum = Number(preco);
+    if (!Number.isFinite(precoNum) || precoNum <= 0 || precoNum > 99999999.99) {
+      return res.status(400).json({
+        erro: 'Preço inválido. Use um valor entre R$ 0,01 e R$ 99.999.999,99.',
+      });
+    }
+
     const tamanhosStr = Array.isArray(tamanhos)
       ? tamanhos.join(',')
       : tamanhos || 'P,M,G';
@@ -110,6 +117,13 @@ router.put('/produtos/:id', async (req, res) => {
     if (!nome || !categoria || !tipo || preco === undefined || preco === '') {
       return res.status(400).json({
         erro: 'Nome, categoria, tipo e preço são obrigatórios.',
+      });
+    }
+
+    const precoNum = Number(preco);
+    if (!Number.isFinite(precoNum) || precoNum <= 0 || precoNum > 99999999.99) {
+      return res.status(400).json({
+        erro: 'Preço inválido. Use um valor entre R$ 0,01 e R$ 99.999.999,99.',
       });
     }
 

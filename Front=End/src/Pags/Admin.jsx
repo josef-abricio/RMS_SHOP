@@ -455,7 +455,8 @@ export default function Admin() {
                   id="prod-preco"
                   type="number"
                   step="0.01"
-                  min="1"
+                  min="0.01"
+                  max="99999999.99"
                   placeholder="89.90"
                   value={form.preco}
                   onChange={(e) => setForm({ ...form, preco: e.target.value })}
