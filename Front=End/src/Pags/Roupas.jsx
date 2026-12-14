@@ -12,7 +12,6 @@ import {
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 const CLOTHING_TYPES = ['Vestidos', 'Conjuntos', 'Blusas', 'Formal'];
-const SIZES = ['P', 'M', 'G', 'GG'];
 
 export default function Roupas() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -83,6 +82,14 @@ export default function Roupas() {
     });
     return Array.from(map.values());
   }, [paletteColors, products]);
+
+  const availableSizes = useMemo(() => {
+    const set = new Set();
+    products.forEach((p) => {
+      (p.sizes || []).forEach((s) => set.add(s));
+    });
+    return Array.from(set);
+  }, [products]);
 
   const handleClear = () => {
     setSelectedSize('');
@@ -200,7 +207,7 @@ export default function Roupas() {
           <div className="filter-group">
             <div className="filter-group-title">Tamanho</div>
             <div className="size-pills">
-              {SIZES.map((size) => (
+              {availableSizes.map((size) => (
                 <button
                   key={size}
                   type="button"

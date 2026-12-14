@@ -5,8 +5,6 @@ import {
   resolveColorLabel,
 } from '../../data/mockData';
 
-const ALL_SIZES = ['P', 'M', 'G', 'GG'];
-
 export default function ProductModal({
   product,
   isFavorite,
@@ -19,6 +17,8 @@ export default function ProductModal({
   );
 
   if (!product) return null;
+
+  const sizes = product.sizes?.length ? product.sizes : ['P', 'M', 'G'];
 
   const colors = product.colors?.length
     ? product.colors
@@ -71,14 +71,12 @@ export default function ProductModal({
           <div className="product-modal-size-section" style={{ marginBottom: '14px' }}>
             <span className="product-modal-size-label">Tamanho</span>
             <div className="product-modal-sizes">
-              {ALL_SIZES.map((size) => {
-                const available = product.sizes?.includes(size);
+              {sizes.map((size) => {
                 const active = selectedSize === size;
                 return (
                   <button
                     key={size}
                     type="button"
-                    disabled={!available}
                     className={`product-modal-size-btn ${active ? 'active' : ''}`}
                     onClick={() => setSelectedSize(size)}
                   >

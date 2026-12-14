@@ -5,7 +5,16 @@ import { useAuth } from '../context/AuthContext';
 import { COLOR_OPTIONS, formatBRL } from '../data/mockData';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-const ALL_SIZES = ['P', 'M', 'G', 'GG'];
+const parseSizes = (text) =>
+  Array.from(
+    new Set(
+      String(text)
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    )
+  );
+const DEFAULT_SIZES_TEXT = 'P, M, G';
 const STATUS_OPTIONS = ['Confirmado', 'Em preparo', 'Em entrega', 'Entregue'];
 const PAYMENT_STATUS_OPTIONS = [
   'Aguardando pagamento',
@@ -37,11 +46,11 @@ export default function Admin() {
     tipo: 'Vestidos',
     preco: '',
     cores: ['rose'],
-    tamanhos: ['P', 'M', 'G'],
     imagem_url: '',
     descricao: '',
     destaque: true,
   });
+  const [sizesText, setSizesText] = useState(DEFAULT_SIZES_TEXT);
   const [palette, setPalette] = useState(COLOR_OPTIONS);
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [newColorHex, setNewColorHex] = useState('#D48A95');
@@ -196,19 +205,6 @@ export default function Admin() {
     }
   };
 
-  const toggleSize = (size) => {
-    setForm((prev) => {
-      const exists = prev.tamanhos.includes(size);
-      if (exists && prev.tamanhos.length === 1) return prev;
-      return {
-        ...prev,
-        tamanhos: exists
-          ? prev.tamanhos.filter((s) => s !== size)
-          : [...prev.tamanhos, size],
-      };
-    });
-  };
-
   const resetForm = () => {
     setEditingId(null);
     setForm({
@@ -217,11 +213,11 @@ export default function Admin() {
       tipo: 'Vestidos',
       preco: '',
       cores: [availableColors[0]?.id || 'rose'],
-      tamanhos: ['P', 'M', 'G'],
       imagem_url: '',
       descricao: '',
       destaque: true,
     });
+    setSizesText(DEFAULT_SIZES_TEXT);
     setImageName('');
   };
 
@@ -242,11 +238,13 @@ export default function Admin() {
         parsedColors.length > 0
           ? parsedColors
           : [availableColors[0]?.id || 'rose'],
-      tamanhos: p.tamanhos ? p.tamanhos.split(',') : ['P', 'M', 'G'],
       imagem_url: p.imagem_url || '',
       descricao: p.descricao === 'Ausência' ? '' : p.descricao || '',
       destaque: Boolean(p.destaque),
     });
+    setSizesText(
+      p.tamanhos ? p.tamanhos.split(',').map((s) => s.trim()).filter(Boolean).join(', ') : DEFAULT_SIZES_TEXT
+    );
     setImageName(p.imagem_url ? 'Imagem atual' : '');
   };
 
@@ -267,6 +265,7 @@ export default function Admin() {
         },
         body: JSON.stringify({
           ...form,
+          tamanhos: parseSizes(sizesText),
           cor: form.cores.join(','),
         }),
       });
@@ -563,37 +562,39 @@ export default function Admin() {
               </div>
 
               <div className="admin-field full">
-                <label>Tamanhos disponíveis</label>
-                <div className="admin-sizes-row">
-                  {ALL_SIZES.map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      className={`size-pill-btn ${
-                        form.tamanhos.includes(s) ? 'active' : ''
-                      }`}
-                      style={{ padding: '0 14px' }}
-                      onClick={() => toggleSize(s)}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
+                <label htmlFor="prod-tamanhos">Tamanhos disponíveis</label>
+                <input
+                  id="prod-tamanhos"
+                  type="text"
+                  placeholder="Ex: P, M, G, GG ou 38, 40, 42"
+                  value={sizesText}
+                  onChange={(e) => setSizesText(e.target.value)}
+                  required
+                />
+                <span className="admin-sizes-hint">
+                  Digite os tamanhos separados por vírgula.
+                </span>
+                {parseSizes(sizesText).length > 0 && (
+                  <div className="admin-sizes-row" style={{ marginTop: '8px' }}>
+                    {parseSizes(sizesText).map((s) => (
+                      <span key={s} className="size-pill-btn active">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="admin-field full">
                 <label>Cores disponíveis</label>
-                <div
-                  className="color-swatches"
-                  style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}
-                >
+                <div className="admin-color-swatches">
                   {availableColors.map((c) => (
                     <button
                       key={c.id}
                       type="button"
                       title={c.label}
                       aria-label={c.label}
-                      className={`color-swatch-btn ${
+                      className={`admin-color-swatch-btn ${
                         form.cores.includes(c.id) ? 'active' : ''
                       }`}
                       style={{ backgroundColor: c.hex }}
@@ -775,43 +776,20 @@ export default function Admin() {
                 Adicione ou remova as cores disponíveis para o catálogo.
               </p>
 
-              <div
-                className="color-swatches"
-                style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}
-              >
+              <div className="admin-color-swatches">
                 {availableColors.map((c) => (
-                  <div
-                    key={c.id}
-                    style={{ position: 'relative', display: 'inline-flex' }}
-                  >
+                  <div key={c.id} className="admin-color-item">
                     <span
                       title={c.label}
-                      className="color-swatch-btn"
-                      style={{ backgroundColor: c.hex, display: 'inline-block' }}
+                      className="admin-color-swatch"
+                      style={{ backgroundColor: c.hex }}
                     />
                     <button
                       type="button"
                       title={`Excluir cor ${c.label}`}
                       aria-label={`Excluir cor ${c.label}`}
+                      className="admin-color-delete"
                       onClick={() => handleRemoveColor(c.id)}
-                      style={{
-                        position: 'absolute',
-                        top: '-6px',
-                        right: '-6px',
-                        width: '16px',
-                        height: '16px',
-                        padding: 0,
-                        borderRadius: '50%',
-                        border: '1px solid #FFFFFF',
-                        backgroundColor: '#8A3B4B',
-                        color: '#FFFFFF',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '10px',
-                        lineHeight: 1,
-                        cursor: 'pointer',
-                      }}
                     >
                       ×
                     </button>
@@ -822,23 +800,12 @@ export default function Admin() {
                   type="button"
                   title="Adicionar nova cor"
                   aria-label="Adicionar nova cor"
+                  className="admin-color-add"
                   onClick={() => setShowColorPicker((prev) => !prev)}
-                  style={{
-                    width: '28px',
-                    height: '28px',
-                    padding: 0,
-                    borderRadius: '50%',
-                    border: '1.5px dashed var(--accent)',
-                    background: 'var(--bg-soft-pink)',
-                    color: 'var(--accent)',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
                 >
                   <svg
-                    width="14"
-                    height="14"
+                    width="18"
+                    height="18"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
