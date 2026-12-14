@@ -158,7 +158,11 @@ export default function Home() {
         {featuredProducts.length > 0 ? (
           <div className="home-products-grid">
             {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                showFavoriteBtn
+              />
             ))}
           </div>
         ) : (

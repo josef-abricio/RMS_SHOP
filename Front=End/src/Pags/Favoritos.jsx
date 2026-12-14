@@ -57,12 +57,23 @@ export default function Favoritos() {
   }, [token]);
 
   const handleToggleFavorite = async (id) => {
+    const removed = favoriteProducts.find((item) => item.id === id);
     setFavoriteProducts((prev) => prev.filter((item) => item.id !== id));
-    if (token) {
-      await fetch(`${API_URL}/api/favoritos/${id}`, {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API_URL}/api/favoritos/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
-      }).catch(() => {});
+      });
+      if (!res.ok) throw new Error('request failed');
+    } catch {
+      if (removed) {
+        setFavoriteProducts((prev) =>
+          prev.some((item) => item.id === id) ? prev : [removed, ...prev]
+        );
+      }
+      setToast('Não foi possível remover dos favoritos.');
+      setTimeout(() => setToast(''), 2500);
     }
   };
 

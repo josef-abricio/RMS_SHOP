@@ -4,12 +4,21 @@ import { useProductModal } from './Layout';
 export default function ProductCard({
   product,
   showFavoriteBtn = false,
-  isFavorite = false,
+  isFavorite,
   onToggleFavorite,
   showAddToBag = false,
   onAddToBag,
 }) {
-  const { openProduct } = useProductModal();
+  const {
+    openProduct,
+    isFavorite: isFavoriteFromContext,
+    toggleFavorite: toggleFavoriteFromContext,
+  } = useProductModal();
+
+  const favorite =
+    isFavorite ?? isFavoriteFromContext?.(product.id) ?? false;
+  const handleToggleFavorite =
+    onToggleFavorite ?? toggleFavoriteFromContext;
 
   return (
     <article
@@ -32,17 +41,17 @@ export default function ProductCard({
             className="product-fav-btn"
             onClick={(e) => {
               e.stopPropagation();
-              onToggleFavorite?.(product.id);
+              handleToggleFavorite?.(product.id);
             }}
             aria-label={
-              isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'
+              favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'
             }
           >
             <svg
               width="16"
               height="16"
               viewBox="0 0 24 24"
-              fill={isFavorite ? 'currentColor' : 'none'}
+              fill={favorite ? 'currentColor' : 'none'}
               stroke="currentColor"
               strokeWidth="2"
               strokeLinecap="round"

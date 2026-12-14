@@ -1,17 +1,18 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Navbar from './Navbar';
 import RodapePage from './Rodape';
 import Cadastro from './Pop_entrar';
 import ProductModal from './ProductModal';
 import PaymentModal from './PaymentModal';
-import { PRODUCTS } from '../../data/mockData';
 import { useAuth } from '../../context/AuthContext';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 const ProductModalContext = createContext({
   openProduct: () => {},
+  isFavorite: () => false,
+  toggleFavorite: () => {},
 });
 
 export function useProductModal() {
@@ -29,9 +30,7 @@ export default function Layout({ children }) {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [checkoutItem, setCheckoutItem] = useState(null);
   const [submittingOrder, setSubmittingOrder] = useState(false);
-  const [favoriteIds, setFavoriteIds] = useState(() =>
-    PRODUCTS.filter((p) => p.favorite).map((p) => p.id)
-  );
+  const [favoriteIds, setFavoriteIds] = useState([]);
   const [toast, setToast] = useState('');
 
   const showToast = (msg) => {
@@ -47,10 +46,57 @@ export default function Layout({ children }) {
     setAuthModal((prev) => ({ ...prev, open: false }));
   };
 
-  const toggleFavorite = (id) => {
+  const loadFavorites = useCallback(async () => {
+    if (!token) {
+      setFavoriteIds([]);
+      return;
+    }
+    try {
+      const res = await fetch(`${API_URL}/api/favoritos`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const rows = await res.json();
+        if (Array.isArray(rows)) setFavoriteIds(rows.map((row) => row.id));
+      }
+    } catch {
+      // keep current list when offline
+    }
+  }, [token]);
+
+  useEffect(() => {
+    loadFavorites();
+  }, [loadFavorites]);
+
+  const isFavorite = (id) => favoriteIds.includes(id);
+
+  const toggleFavorite = async (id) => {
+    if (!token || !user) {
+      showToast('Faça login para salvar favoritos.');
+      openAuth('login');
+      return;
+    }
+
+    const wasFavorite = favoriteIds.includes(id);
     setFavoriteIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      wasFavorite ? prev.filter((item) => item !== id) : [...prev, id]
     );
+
+    try {
+      const res = await fetch(`${API_URL}/api/favoritos/${id}`, {
+        method: wasFavorite ? 'DELETE' : 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('request failed');
+      showToast(
+        wasFavorite ? 'Removido dos favoritos.' : 'Adicionado aos favoritos.'
+      );
+    } catch {
+      setFavoriteIds((prev) =>
+        wasFavorite ? [...prev, id] : prev.filter((item) => item !== id)
+      );
+      showToast('Não foi possível atualizar os favoritos.');
+    }
   };
 
   const handleOpenPayment = (product, size) => {
@@ -101,7 +147,11 @@ export default function Layout({ children }) {
 
   return (
     <ProductModalContext.Provider
-      value={{ openProduct: (product) => setSelectedProduct(product) }}
+      value={{
+        openProduct: (product) => setSelectedProduct(product),
+        isFavorite,
+        toggleFavorite,
+      }}
     >
       <div className="page-shell">
         <Navbar onOpenAuth={openAuth} />

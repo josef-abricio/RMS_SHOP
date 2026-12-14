@@ -5,6 +5,7 @@ import Layout from '../assets/components/Layout';
 import ProductCard from '../assets/components/ProductCard';
 import {
   COLOR_OPTIONS,
+  formatBRL,
   mapApiProduct,
   resolveColorHex,
   resolveColorLabel,
@@ -91,9 +92,22 @@ export default function Roupas() {
     return Array.from(set);
   }, [products]);
 
+  const priceCeiling = useMemo(() => {
+    if (products.length === 0) return 250;
+    const highest = products.reduce(
+      (max, p) => Math.max(max, Number(p.price) || 0),
+      0
+    );
+    return Math.max(1, Math.ceil(highest));
+  }, [products]);
+
+  useEffect(() => {
+    setMaxPrice(priceCeiling);
+  }, [priceCeiling]);
+
   const handleClear = () => {
     setSelectedSize('');
-    setMaxPrice(250);
+    setMaxPrice(priceCeiling);
     setSelectedColor('');
     setSortBy('relevante');
     setSearchParams({ all: '1' });
@@ -225,21 +239,23 @@ export default function Roupas() {
           <div className="filter-group">
             <div className="filter-group-title">
               <span>Preço</span>
-              <span className="price-value-label">Até R$ {maxPrice}</span>
+              <span className="price-value-label">
+                Até {formatBRL(maxPrice)}
+              </span>
             </div>
             <input
               type="range"
               min="0"
-              max="250"
-              step="10"
+              max={priceCeiling}
+              step="1"
               value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               className="price-range-input"
               aria-label="Preço máximo"
             />
             <div className="price-bounds">
-              <span>R$ 0</span>
-              <span>R$ 250</span>
+              <span>{formatBRL(0)}</span>
+              <span>{formatBRL(priceCeiling)}</span>
             </div>
           </div>
 
@@ -271,7 +287,11 @@ export default function Roupas() {
           {filteredProducts.length > 0 ? (
             <div className="roupas-grid">
               {filteredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  showFavoriteBtn
+                />
               ))}
             </div>
           ) : (
