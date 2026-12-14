@@ -26,6 +26,21 @@ export function resolveColorLabel(colorId) {
   return found ? found.label : trimmed.toUpperCase();
 }
 
+export function parseProductImages(p) {
+  if (p?.imagens_url) {
+    try {
+      const parsed = JSON.parse(p.imagens_url);
+      if (Array.isArray(parsed)) {
+        const imagens = parsed.filter((img) => typeof img === 'string' && img);
+        if (imagens.length > 0) return imagens;
+      }
+    } catch {
+      // not a JSON array, fall back to single image below
+    }
+  }
+  return p?.imagem_url ? [p.imagem_url] : [];
+}
+
 export function mapApiProduct(p) {
   const rawColors = p.cor
     ? String(p.cor)
@@ -33,6 +48,8 @@ export function mapApiProduct(p) {
         .map((c) => c.trim())
         .filter(Boolean)
     : ['rose'];
+
+  const images = parseProductImages(p);
 
   return {
     id: p.id,
@@ -43,7 +60,8 @@ export function mapApiProduct(p) {
     sizes: p.tamanhos ? p.tamanhos.split(',') : ['P', 'M', 'G'],
     color: rawColors[0] || 'rose',
     colors: rawColors,
-    image: p.imagem_url || vestidoImg,
+    image: images[0] || vestidoImg,
+    images,
     featured: Boolean(p.destaque),
     description: p.descricao || 'Ausência',
   };

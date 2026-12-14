@@ -41,6 +41,7 @@ router.post('/produtos', async (req, res) => {
       tamanhos,
       cor,
       imagem_url,
+      imagens_url,
       descricao,
       destaque,
     } = req.body;
@@ -65,10 +66,19 @@ router.post('/produtos', async (req, res) => {
       ? cor.filter(Boolean).join(',')
       : cor || 'rose';
 
+    const imagensArr = Array.isArray(imagens_url)
+      ? imagens_url.filter((img) => typeof img === 'string' && img.trim())
+      : [];
+    const imagemPrincipal =
+      imagensArr[0] ||
+      (typeof imagem_url === 'string' ? imagem_url.trim() : '') ||
+      null;
+    const imagensStr = imagensArr.length ? JSON.stringify(imagensArr) : null;
+
     const [result] = await pool.query(
       `INSERT INTO produtos
-       (nome, categoria, tipo, preco, tamanhos, cor, imagem_url, descricao, composicao, gramatura, modelagem, cuidados, destaque, ativo)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+       (nome, categoria, tipo, preco, tamanhos, cor, imagem_url, imagens_url, descricao, composicao, gramatura, modelagem, cuidados, destaque, ativo)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
       [
         nome.trim(),
         categoria.trim(),
@@ -76,7 +86,8 @@ router.post('/produtos', async (req, res) => {
         precoNum,
         tamanhosStr,
         corStr,
-        imagem_url?.trim() || null,
+        imagemPrincipal,
+        imagensStr,
         descricao?.trim() || 'Ausência',
         'Ausência',
         'Ausência',
@@ -106,6 +117,7 @@ router.put('/produtos/:id', async (req, res) => {
       tamanhos,
       cor,
       imagem_url,
+      imagens_url,
       descricao,
       destaque,
     } = req.body;
@@ -130,10 +142,19 @@ router.put('/produtos/:id', async (req, res) => {
       ? cor.filter(Boolean).join(',')
       : cor || 'rose';
 
+    const imagensArr = Array.isArray(imagens_url)
+      ? imagens_url.filter((img) => typeof img === 'string' && img.trim())
+      : [];
+    const imagemPrincipal =
+      imagensArr[0] ||
+      (typeof imagem_url === 'string' ? imagem_url.trim() : '') ||
+      null;
+    const imagensStr = imagensArr.length ? JSON.stringify(imagensArr) : null;
+
     await pool.query(
       `UPDATE produtos
        SET nome = ?, categoria = ?, tipo = ?, preco = ?, tamanhos = ?, cor = ?, imagem_url = ?,
-           descricao = ?, destaque = ?
+           imagens_url = ?, descricao = ?, destaque = ?
        WHERE id = ? AND ativo = 1`,
       [
         nome.trim(),
@@ -142,7 +163,8 @@ router.put('/produtos/:id', async (req, res) => {
         precoNum,
         tamanhosStr,
         corStr,
-        imagem_url?.trim() || null,
+        imagemPrincipal,
+        imagensStr,
         descricao?.trim() || 'Ausência',
         destaque ? 1 : 0,
         req.params.id,

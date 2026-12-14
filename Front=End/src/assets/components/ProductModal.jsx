@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   formatBRL,
   resolveColorHex,
@@ -15,14 +15,37 @@ export default function ProductModal({
   const [selectedSize, setSelectedSize] = useState(
     product?.sizes?.[1] || product?.sizes?.[0] || 'M'
   );
+  const [activeImage, setActiveImage] = useState(0);
+  const galleryRef = useRef(null);
 
   if (!product) return null;
 
   const sizes = product.sizes?.length ? product.sizes : ['P', 'M', 'G'];
 
+  const images = product.images?.length
+    ? product.images
+    : product.image
+      ? [product.image]
+      : [];
+
   const colors = product.colors?.length
     ? product.colors
     : [product.color || 'rose'];
+
+  const goToImage = (index) => {
+    const track = galleryRef.current;
+    if (!track) return;
+    const clamped = Math.max(0, Math.min(index, images.length - 1));
+    track.scrollTo({ left: clamped * track.clientWidth, behavior: 'smooth' });
+    setActiveImage(clamped);
+  };
+
+  const handleGalleryScroll = () => {
+    const track = galleryRef.current;
+    if (!track) return;
+    const index = Math.round(track.scrollLeft / track.clientWidth);
+    setActiveImage((prev) => (prev === index ? prev : index));
+  };
 
   return (
     <div
@@ -38,9 +61,64 @@ export default function ProductModal({
         aria-labelledby="product-modal-title"
       >
         <div className="product-modal-left">
-          <div className="product-modal-image-box">
-            <img src={product.image} alt={product.name} />
+          <div className="product-modal-gallery">
+            <div
+              className="product-modal-gallery-track"
+              ref={galleryRef}
+              onScroll={handleGalleryScroll}
+            >
+              {images.map((src, index) => (
+                <div className="product-modal-slide" key={index}>
+                  <img
+                    src={src}
+                    alt={`${product.name} - foto ${index + 1}`}
+                    draggable="false"
+                  />
+                </div>
+              ))}
+            </div>
+
+            {images.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="product-modal-nav prev"
+                  onClick={() => goToImage(activeImage - 1)}
+                  disabled={activeImage === 0}
+                  aria-label="Foto anterior"
+                >
+                  ‹
+                </button>
+                <button
+                  type="button"
+                  className="product-modal-nav next"
+                  onClick={() => goToImage(activeImage + 1)}
+                  disabled={activeImage === images.length - 1}
+                  aria-label="Próxima foto"
+                >
+                  ›
+                </button>
+              </>
+            )}
           </div>
+
+          {images.length > 1 && (
+            <div className="product-modal-thumbs">
+              {images.map((src, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  className={`product-modal-thumb ${
+                    activeImage === index ? 'active' : ''
+                  }`}
+                  onClick={() => goToImage(index)}
+                  aria-label={`Ver foto ${index + 1}`}
+                >
+                  <img src={src} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="product-modal-right">

@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS produtos (
   tamanhos VARCHAR(60) NOT NULL COMMENT 'Ex: P,M,G,GG',
   cor VARCHAR(255) NOT NULL DEFAULT 'rose',
   imagem_url MEDIUMTEXT NULL,
+  imagens_url LONGTEXT NULL COMMENT 'JSON array com as URLs/base64 das fotos',
   descricao TEXT NULL,
   composicao VARCHAR(120) NULL,
   gramatura VARCHAR(60) NULL,

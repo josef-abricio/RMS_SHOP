@@ -9,7 +9,7 @@ router.use(authMiddleware);
 router.get('/', async (req, res) => {
   try {
     const [rows] = await pool.query(
-      `SELECT p.id, p.nome, p.categoria, p.tipo, p.preco, p.tamanhos, p.cor, p.imagem_url
+      `SELECT p.id, p.nome, p.categoria, p.tipo, p.preco, p.tamanhos, p.cor, p.imagem_url, p.imagens_url
        FROM favoritos f
        INNER JOIN produtos p ON p.id = f.produto_id
        WHERE f.usuario_id = ?

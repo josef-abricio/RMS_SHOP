@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '../assets/Admin.css';
 import Layout from '../assets/components/Layout';
 import { useAuth } from '../context/AuthContext';
-import { COLOR_OPTIONS, formatBRL } from '../data/mockData';
+import { COLOR_OPTIONS, formatBRL, parseProductImages } from '../data/mockData';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+const MAX_IMAGES = 8;
 const parseSizes = (text) =>
   Array.from(
     new Set(
@@ -46,7 +47,7 @@ export default function Admin() {
     tipo: 'Vestidos',
     preco: '',
     cores: ['rose'],
-    imagem_url: '',
+    imagens: [],
     descricao: '',
     destaque: true,
   });
@@ -57,21 +58,72 @@ export default function Admin() {
   const [submitting, setSubmitting] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [imageName, setImageName] = useState('');
   const fileInputRef = useRef(null);
 
-  const handleImageFile = (file) => {
-    if (!file) return;
-    if (!file.type.startsWith('image/')) {
+  const compressImage = (file) =>
+    new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 1400;
+          let { width, height } = img;
+          if (width > maxSide || height > maxSide) {
+            const ratio = Math.min(maxSide / width, maxSide / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      };
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(file);
+    });
+
+  const handleImageFiles = async (fileList) => {
+    const files = Array.from(fileList || []).filter((f) =>
+      f.type.startsWith('image/')
+    );
+    if (files.length === 0) {
       showToast('Selecione apenas arquivos de imagem.');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      setForm((prev) => ({ ...prev, imagem_url: reader.result }));
-      setImageName(file.name);
-    };
-    reader.readAsDataURL(file);
+
+    const available = MAX_IMAGES - form.imagens.length;
+    if (available <= 0) {
+      showToast(`Limite de ${MAX_IMAGES} imagens por peça.`);
+      return;
+    }
+    if (files.length > available) {
+      showToast(`Só é possível adicionar até ${MAX_IMAGES} imagens.`);
+    }
+
+    const dataUrls = await Promise.all(
+      files.slice(0, available).map((file) => compressImage(file))
+    );
+    const valid = dataUrls.filter(Boolean);
+
+    setForm((prev) => ({
+      ...prev,
+      imagens: [...prev.imagens, ...valid].slice(0, MAX_IMAGES),
+    }));
+  };
+
+  const removeImage = (index) => {
+    setForm((prev) => ({
+      ...prev,
+      imagens: prev.imagens.filter((_, i) => i !== index),
+    }));
   };
 
   const showToast = (msg) => {
@@ -213,12 +265,11 @@ export default function Admin() {
       tipo: 'Vestidos',
       preco: '',
       cores: [availableColors[0]?.id || 'rose'],
-      imagem_url: '',
+      imagens: [],
       descricao: '',
       destaque: true,
     });
     setSizesText(DEFAULT_SIZES_TEXT);
-    setImageName('');
   };
 
   const handleEditClick = (p) => {
@@ -238,14 +289,13 @@ export default function Admin() {
         parsedColors.length > 0
           ? parsedColors
           : [availableColors[0]?.id || 'rose'],
-      imagem_url: p.imagem_url || '',
+      imagens: parseProductImages(p),
       descricao: p.descricao === 'Ausência' ? '' : p.descricao || '',
       destaque: Boolean(p.destaque),
     });
     setSizesText(
       p.tamanhos ? p.tamanhos.split(',').map((s) => s.trim()).filter(Boolean).join(', ') : DEFAULT_SIZES_TEXT
     );
-    setImageName(p.imagem_url ? 'Imagem atual' : '');
   };
 
   const handleAddProduct = async (e) => {
@@ -265,6 +315,8 @@ export default function Admin() {
         },
         body: JSON.stringify({
           ...form,
+          imagem_url: form.imagens[0] || '',
+          imagens_url: form.imagens,
           tamanhos: parseSizes(sizesText),
           cor: form.cores.join(','),
         }),
@@ -605,15 +657,15 @@ export default function Admin() {
               </div>
 
               <div className="admin-field full">
-                <label>Imagem da peça (opcional)</label>
+                <label>Imagens da peça (opcional)</label>
                 <input
                   ref={fileInputRef}
                   type="file"
                   accept="image/*"
+                  multiple
                   style={{ display: 'none' }}
                   onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    handleImageFile(file);
+                    handleImageFiles(e.target.files);
                     e.target.value = '';
                   }}
                 />
@@ -628,42 +680,56 @@ export default function Admin() {
                   onDrop={(e) => {
                     e.preventDefault();
                     setIsDragging(false);
-                    const file = e.dataTransfer.files?.[0];
-                    handleImageFile(file);
+                    handleImageFiles(e.dataTransfer.files);
                   }}
                 >
-                  {form.imagem_url ? (
-                    <div className="admin-dropzone-preview">
-                      <img src={form.imagem_url} alt="Pré-visualização" />
-                      <div className="admin-dropzone-meta">
-                        <strong>{imageName || 'Imagem selecionada'}</strong>
-                      </div>
-                      <button
-                        type="button"
-                        className="admin-remove-btn"
-                        onClick={() => {
-                          setForm((prev) => ({ ...prev, imagem_url: '' }));
-                          setImageName('');
-                        }}
-                      >
-                        Remover
-                      </button>
-                    </div>
-                  ) : (
+                  {form.imagens.length === 0 ? (
                     <>
                       <button
                         type="button"
                         className="btn-soft-pill"
                         onClick={() => fileInputRef.current?.click()}
                       >
-                        Selecionar imagem do computador
+                        Selecionar imagens do computador
                       </button>
                       <span className="admin-dropzone-text">
-                        ou arraste e solte uma imagem aqui
+                        ou arraste e solte imagens aqui
                       </span>
                     </>
+                  ) : (
+                    <div className="admin-image-grid">
+                      {form.imagens.map((src, index) => (
+                        <div key={index} className="admin-image-item">
+                          <img src={src} alt={`Imagem ${index + 1}`} />
+                          {index === 0 && (
+                            <span className="admin-image-badge">Capa</span>
+                          )}
+                          <button
+                            type="button"
+                            className="admin-image-remove"
+                            onClick={() => removeImage(index)}
+                            aria-label={`Remover imagem ${index + 1}`}
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                      {form.imagens.length < MAX_IMAGES && (
+                        <button
+                          type="button"
+                          className="admin-image-add"
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          <span>+</span>
+                          <small>Adicionar</small>
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
+                <span className="admin-sizes-hint">
+                  A primeira foto será a capa. Até {MAX_IMAGES} imagens por peça.
+                </span>
               </div>
 
               <div className="admin-field full">

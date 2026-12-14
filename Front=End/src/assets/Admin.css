@@ -273,6 +273,88 @@
   color: var(--text-secondary);
 }
 
+.admin-image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.admin-image-item {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  background: #FFFFFF;
+}
+
+.admin-image-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-image-badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent);
+  color: #FFFFFF;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.admin-image-remove {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: rgba(45, 27, 30, 0.72);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.admin-image-remove:hover {
+  background-color: var(--accent);
+}
+
+.admin-image-add {
+  aspect-ratio: 1 / 1;
+  border: 1.5px dashed var(--border-input);
+  border-radius: 12px;
+  background-color: var(--bg-surface);
+  color: var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.admin-image-add span {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.admin-image-add:hover {
+  background-color: var(--bg-soft-pink);
+  border-color: var(--accent);
+}
+
 .admin-checkbox-row {
   display: flex;
   align-items: center;

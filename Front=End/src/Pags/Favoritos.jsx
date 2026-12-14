@@ -3,6 +3,7 @@ import '../assets/Pedidos.css';
 import Layout from '../assets/components/Layout';
 import NavegationPedidos from '../assets/components/NavegationPedidos';
 import ProductCard from '../assets/components/ProductCard';
+import { parseProductImages } from '../data/mockData';
 import { useAuth } from '../context/AuthContext';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
@@ -28,16 +29,20 @@ export default function Favoritos() {
         const data = await res.json();
         if (!cancelled && Array.isArray(data)) {
           setFavoriteProducts(
-            data.map((p) => ({
-              id: p.id,
-              name: p.nome,
-              category: p.categoria,
-              type: p.tipo,
-              price: Number(p.preco),
-              sizes: p.tamanhos ? p.tamanhos.split(',') : ['P', 'M', 'G'],
-              color: p.cor,
-              image: p.imagem_url || '',
-            }))
+            data.map((p) => {
+              const images = parseProductImages(p);
+              return {
+                id: p.id,
+                name: p.nome,
+                category: p.categoria,
+                type: p.tipo,
+                price: Number(p.preco),
+                sizes: p.tamanhos ? p.tamanhos.split(',') : ['P', 'M', 'G'],
+                color: p.cor,
+                image: images[0] || '',
+                images,
+              };
+            })
           );
         }
       } catch {
