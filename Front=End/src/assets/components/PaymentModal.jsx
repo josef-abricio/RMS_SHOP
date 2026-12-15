@@ -1,15 +1,27 @@
 import { useMemo, useState } from 'react';
 import { formatBRL } from '../../data/mockData';
 
+const textEncoder = new TextEncoder();
+
+function toAscii(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\x20-\x7E]/g, '')
+    .trim();
+}
+
 function emvField(id, value) {
-  const len = String(value.length).padStart(2, '0');
-  return `${id}${len}${value}`;
+  const text = String(value);
+  const len = textEncoder.encode(text).length.toString().padStart(2, '0');
+  return `${id}${len}${text}`;
 }
 
 function crc16Ccitt(payload) {
   let crc = 0xffff;
-  for (let i = 0; i < payload.length; i += 1) {
-    crc ^= payload.charCodeAt(i) << 8;
+  const bytes = textEncoder.encode(payload);
+  for (let i = 0; i < bytes.length; i += 1) {
+    crc ^= bytes[i] << 8;
     for (let j = 0; j < 8; j += 1) {
       if ((crc & 0x8000) !== 0) {
         crc = ((crc << 1) ^ 0x1021) & 0xffff;
@@ -24,11 +36,11 @@ function crc16Ccitt(payload) {
 function generatePixPayload({ key, merchantName, merchantCity, amount }) {
   const merchantAccount = emvField(
     '26',
-    emvField('00', 'br.gov.bcb.pix') + emvField('01', key)
+    emvField('00', 'br.gov.bcb.pix') + emvField('01', toAscii(key))
   );
   const amountStr = Number(amount).toFixed(2);
-  const name = merchantName.slice(0, 25).toUpperCase();
-  const city = merchantCity.slice(0, 15).toUpperCase();
+  const name = toAscii(merchantName).slice(0, 25).toUpperCase();
+  const city = toAscii(merchantCity).slice(0, 15).toUpperCase();
 
   const body =
     emvField('00', '01') +
