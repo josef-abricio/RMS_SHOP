@@ -54,7 +54,7 @@ export default function PaymentModal({
   const [method, setMethod] = useState('Pix');
   const [copied, setCopied] = useState(false);
 
-  const pixKey = import.meta.env.VITE_PIX_KEY || 'contato@ramosshop.com.br';
+  const pixKey = import.meta.env.VITE_PIX_KEY || '05651678395';
   const pixName = import.meta.env.VITE_PIX_NAME || 'RAMOS SHOP';
   const pixCity = import.meta.env.VITE_PIX_CITY || 'SAO PAULO';
 
