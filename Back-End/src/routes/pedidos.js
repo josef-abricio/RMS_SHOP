@@ -37,7 +37,7 @@ router.get('/', async (req, res) => {
 router.post('/', async (req, res) => {
   const conn = await pool.getConnection();
   try {
-    const { itens, forma_pagamento } = req.body;
+    const { itens, forma_pagamento, frete } = req.body;
     if (!Array.isArray(itens) || itens.length === 0) {
       return res.status(400).json({ erro: 'Itens do pedido são obrigatórios.' });
     }
@@ -51,10 +51,12 @@ router.post('/', async (req, res) => {
 
     await conn.beginTransaction();
 
-    const total = itens.reduce(
+    const itemsTotal = itens.reduce(
       (acc, item) => acc + Number(item.preco_unitario) * Number(item.quantidade || 1),
       0
     );
+    const freteNum = Math.max(0, Number(frete || 0));
+    const total = itemsTotal + freteNum;
     const codigo = `#RMS${Math.floor(1000 + Math.random() * 9000)}`;
 
     const [orderRes] = await conn.query(

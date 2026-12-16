@@ -38,6 +38,7 @@ router.post('/produtos', async (req, res) => {
       categoria,
       tipo,
       preco,
+      frete,
       tamanhos,
       cor,
       imagem_url,
@@ -59,6 +60,16 @@ router.post('/produtos', async (req, res) => {
       });
     }
 
+    const freteNum =
+      frete === undefined || frete === null || frete === ''
+        ? 0
+        : Number(frete);
+    if (!Number.isFinite(freteNum) || freteNum < 0 || freteNum > 99999999.99) {
+      return res.status(400).json({
+        erro: 'Frete inválido. Deixe vazio para frete gratuito ou informe um valor válido.',
+      });
+    }
+
     const tamanhosStr = Array.isArray(tamanhos)
       ? tamanhos.join(',')
       : tamanhos || 'P,M,G';
@@ -77,13 +88,14 @@ router.post('/produtos', async (req, res) => {
 
     const [result] = await pool.query(
       `INSERT INTO produtos
-       (nome, categoria, tipo, preco, tamanhos, cor, imagem_url, imagens_url, descricao, composicao, gramatura, modelagem, cuidados, destaque, ativo)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+       (nome, categoria, tipo, preco, frete, tamanhos, cor, imagem_url, imagens_url, descricao, composicao, gramatura, modelagem, cuidados, destaque, ativo)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
       [
         nome.trim(),
         categoria.trim(),
         tipo.trim(),
         precoNum,
+        freteNum,
         tamanhosStr,
         corStr,
         imagemPrincipal,
@@ -114,6 +126,7 @@ router.put('/produtos/:id', async (req, res) => {
       categoria,
       tipo,
       preco,
+      frete,
       tamanhos,
       cor,
       imagem_url,
@@ -135,6 +148,16 @@ router.put('/produtos/:id', async (req, res) => {
       });
     }
 
+    const freteNum =
+      frete === undefined || frete === null || frete === ''
+        ? 0
+        : Number(frete);
+    if (!Number.isFinite(freteNum) || freteNum < 0 || freteNum > 99999999.99) {
+      return res.status(400).json({
+        erro: 'Frete inválido. Deixe vazio para frete gratuito ou informe um valor válido.',
+      });
+    }
+
     const tamanhosStr = Array.isArray(tamanhos)
       ? tamanhos.join(',')
       : tamanhos || 'P,M,G';
@@ -153,7 +176,7 @@ router.put('/produtos/:id', async (req, res) => {
 
     await pool.query(
       `UPDATE produtos
-       SET nome = ?, categoria = ?, tipo = ?, preco = ?, tamanhos = ?, cor = ?, imagem_url = ?,
+       SET nome = ?, categoria = ?, tipo = ?, preco = ?, frete = ?, tamanhos = ?, cor = ?, imagem_url = ?,
            imagens_url = ?, descricao = ?, destaque = ?
        WHERE id = ? AND ativo = 1`,
       [
@@ -161,6 +184,7 @@ router.put('/produtos/:id', async (req, res) => {
         categoria.trim(),
         tipo.trim(),
         precoNum,
+        freteNum,
         tamanhosStr,
         corStr,
         imagemPrincipal,

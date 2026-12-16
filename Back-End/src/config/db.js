@@ -143,6 +143,11 @@ export async function ensureSchema() {
           'ALTER TABLE produtos ADD COLUMN cuidados VARCHAR(120) NULL AFTER modelagem'
         );
       }
+      if (!pNames.has('frete')) {
+        await pool.query(
+          'ALTER TABLE produtos ADD COLUMN frete DECIMAL(10, 2) NOT NULL DEFAULT 0.00 AFTER preco'
+        );
+      }
     }
 
     const [pedCols] = await pool.query(

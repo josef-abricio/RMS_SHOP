@@ -40,7 +40,7 @@ router.get('/', async (req, res) => {
     else if (ordem === 'maior') orderBy = 'preco DESC';
     else if (ordem === 'alfabetica') orderBy = 'nome ASC';
 
-    const sql = `SELECT id, nome, categoria, tipo, preco, tamanhos, cor, imagem_url, imagens_url,
+    const sql = `SELECT id, nome, categoria, tipo, preco, frete, tamanhos, cor, imagem_url, imagens_url,
                         descricao, composicao, gramatura, modelagem, cuidados, destaque
                  FROM produtos
                  WHERE ${conditions.join(' AND ')}
