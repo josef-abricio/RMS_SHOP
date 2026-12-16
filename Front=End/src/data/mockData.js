@@ -57,6 +57,7 @@ export function mapApiProduct(p) {
     category: p.categoria,
     type: p.tipo,
     price: Number(p.preco),
+    shipping: Number(p.frete) > 0 ? Number(p.frete) : 0,
     sizes: p.tamanhos ? p.tamanhos.split(',') : ['P', 'M', 'G'],
     color: rawColors[0] || 'rose',
     colors: rawColors,

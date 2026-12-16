@@ -120,6 +120,10 @@ export default function Layout({ children }) {
         },
         body: JSON.stringify({
           forma_pagamento: formaPagamento,
+          frete: Math.max(
+            0,
+            Number(checkoutItem.product.shipping ?? checkoutItem.product.frete ?? 0) || 0
+          ),
           itens: [
             {
               produto_id: checkoutItem.product.id,

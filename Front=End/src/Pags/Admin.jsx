@@ -46,6 +46,7 @@ export default function Admin() {
     categoria: 'Vestido',
     tipo: 'Vestidos',
     preco: '',
+    frete: '',
     cores: ['rose'],
     imagens: [],
     descricao: '',
@@ -264,6 +265,7 @@ export default function Admin() {
       categoria: 'Vestido',
       tipo: 'Vestidos',
       preco: '',
+      frete: '',
       cores: [availableColors[0]?.id || 'rose'],
       imagens: [],
       descricao: '',
@@ -285,6 +287,7 @@ export default function Admin() {
       categoria: p.categoria || 'Vestido',
       tipo: p.tipo || 'Vestidos',
       preco: p.preco ?? '',
+      frete: Number(p.frete) > 0 ? p.frete : '',
       cores:
         parsedColors.length > 0
           ? parsedColors
@@ -614,6 +617,23 @@ export default function Admin() {
               </div>
 
               <div className="admin-field full">
+                <label htmlFor="prod-frete">Frete (R$)</label>
+                <input
+                  id="prod-frete"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="99999999.99"
+                  placeholder="Deixe vazio ou 0 para frete grátis"
+                  value={form.frete}
+                  onChange={(e) => setForm({ ...form, frete: e.target.value })}
+                />
+                <span className="admin-sizes-hint">
+                  Deixe vazio ou 0 para frete grátis.
+                </span>
+              </div>
+
+              <div className="admin-field full">
                 <label htmlFor="prod-tamanhos">Tamanhos disponíveis</label>
                 <input
                   id="prod-tamanhos"
@@ -809,8 +829,11 @@ export default function Admin() {
                       <div className="admin-prod-info">
                         <strong>{p.nome}</strong>
                         <span>
-                          {p.tipo} • {formatBRL(Number(p.preco))} • Tam:{' '}
-                          {p.tamanhos}
+                          {p.tipo} • {formatBRL(Number(p.preco))} • Frete:{' '}
+                          {Number(p.frete) > 0
+                            ? formatBRL(Number(p.frete))
+                            : 'Grátis'}{' '}
+                          • Tam: {p.tamanhos}
                         </span>
                       </div>
                       <div style={{ display: 'flex', gap: '8px' }}>

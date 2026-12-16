@@ -72,17 +72,26 @@ export default function PaymentModal({
 
   const pixPayload = useMemo(() => {
     if (!item?.product) return '';
+    const shipping = Math.max(
+      0,
+      Number(item.product.shipping ?? item.product.frete ?? 0) || 0
+    );
     return generatePixPayload({
       key: pixKey,
       merchantName: pixName,
       merchantCity: pixCity,
-      amount: item.product.price,
+      amount: Number(item.product.price) + shipping,
     });
   }, [item, pixKey, pixName, pixCity]);
 
   if (!item?.product) return null;
 
   const { product, size } = item;
+  const shipping = Math.max(
+    0,
+    Number(product.shipping ?? product.frete ?? 0) || 0
+  );
+  const total = Number(product.price) + shipping;
 
   const handleCopyPix = async () => {
     try {
@@ -123,8 +132,25 @@ export default function PaymentModal({
             <span>Tamanho: {size}</span>
           </div>
           <strong className="payment-summary-price">
-            {formatBRL(product.price)}
+            {formatBRL(Number(product.price))}
           </strong>
+        </div>
+
+        <div className="payment-breakdown">
+          <div className="payment-breakdown-row">
+            <span>Produto</span>
+            <span>{formatBRL(Number(product.price))}</span>
+          </div>
+          <div className="payment-breakdown-row">
+            <span>Frete</span>
+            <span>
+              {shipping > 0 ? formatBRL(shipping) : 'Frete grátis'}
+            </span>
+          </div>
+          <div className="payment-breakdown-row payment-breakdown-total">
+            <strong>Total</strong>
+            <strong>{formatBRL(total)}</strong>
+          </div>
         </div>
 
         <div className="payment-method-tabs">

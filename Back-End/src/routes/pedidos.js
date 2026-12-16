@@ -55,7 +55,8 @@ router.post('/', async (req, res) => {
       (acc, item) => acc + Number(item.preco_unitario) * Number(item.quantidade || 1),
       0
     );
-    const freteNum = Math.max(0, Number(frete || 0));
+    const freteRaw = Number(frete || 0);
+    const freteNum = Number.isFinite(freteRaw) ? Math.max(0, freteRaw) : 0;
     const total = itemsTotal + freteNum;
     const codigo = `#RMS${Math.floor(1000 + Math.random() * 9000)}`;
 
